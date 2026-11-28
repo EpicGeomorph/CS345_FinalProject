@@ -16,7 +16,7 @@ public class Levelhandler : MonoBehaviour
                 SceneManager.LoadScene("Level_2");
                 break;
             case "Level_2":
-                SceneManager.LoadScene("Level_2");
+                SceneManager.LoadScene("Level_3");
                 break;
             default:
                 Debug.Log("Couldn't find scene");

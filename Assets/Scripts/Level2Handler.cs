@@ -10,6 +10,7 @@ public class Level2Handler : MonoBehaviour
     public GameObject init_waiter_chat;
     public GameObject mechanic_chat;
     public GameObject final_watier_chat;
+    public GameObject final_chat;
     public GameObject inventory;
     public GameObject address_item;
     public bool talkedToMechanic = false;
@@ -42,6 +43,7 @@ public class Level2Handler : MonoBehaviour
 
     public void TakeAddress()
     {
+        quest_text.text = "Inspect the Note";
         talkedToWaiter = true;
         Destroy(final_watier_chat);
 
@@ -51,6 +53,9 @@ public class Level2Handler : MonoBehaviour
     // Called by the Address note's inspect hotspot (Level2AddressInspectView > Hotspot_Address)
     public void GotAddress()
     {
+        quest_text.text = "Talk to the Supervisor";
         gotAddress = true;
+
+        final_chat.transform.position = transform.position;
     }
 }
