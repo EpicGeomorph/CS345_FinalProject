@@ -19,9 +19,26 @@ public class AmbientAudio : MonoBehaviour
     const float Volume = 0.1485f; // 0.45 * 0.33
     const float FadeInSeconds = 2f;
 
+    // Indoors (e.g. inside the restaurant or mechanic shop): quieter and muffled, like hearing the street through walls.
+    const float IndoorVolumeScale = 0.35f;
+    const float OutdoorCutoff = 22000f;   // Hz, low-pass fully open
+    const float IndoorCutoff = 600f;      // Hz
+    const float IndoorFadeSeconds = 0.8f;
+
     static AmbientAudio instance;
     AudioSource source;
+    AudioLowPassFilter lowPass;
     string currentClip;
+    float fadeIn = 1f;      // 0..1, start-of-scene fade
+    float indoorMix;        // 0 = outdoors, 1 = indoors
+    bool indoors;
+
+    /// <summary>Muffles and quiets the ambience while the player is inside a building.
+    /// Call with true on entering, false on leaving.</summary>
+    public static void SetIndoors(bool value)
+    {
+        if (instance != null) instance.indoors = value;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
@@ -52,6 +69,8 @@ public class AmbientAudio : MonoBehaviour
             DontDestroyOnLoad(go);
             instance = go.AddComponent<AmbientAudio>();
         }
+        instance.indoors = false;   // every scene starts outdoors
+        instance.indoorMix = 0f;
         instance.Play(clipPath);
     }
 
@@ -63,11 +82,18 @@ public class AmbientAudio : MonoBehaviour
         if (clip == null) { Debug.LogWarning($"AmbientAudio: couldn't find Resources/{clipPath}"); return; }
 
         if (source == null) source = gameObject.AddComponent<AudioSource>();
+        if (lowPass == null)
+        {
+            lowPass = gameObject.AddComponent<AudioLowPassFilter>(); // must sit after the AudioSource
+            lowPass.cutoffFrequency = OutdoorCutoff;
+            lowPass.lowpassResonanceQ = 1f;
+        }
         source.clip = clip;
         source.loop = true;
         source.playOnAwake = false;
         source.spatialBlend = 0f; // 2D, same volume everywhere
         source.priority = 200;
+        fadeIn = 0f;
         source.volume = 0f;
         source.Play();
         currentClip = clipPath;
@@ -80,9 +106,24 @@ public class AmbientAudio : MonoBehaviour
     {
         for (float t = 0; t < FadeInSeconds; t += Time.unscaledDeltaTime)
         {
-            source.volume = Mathf.Lerp(0f, Volume, t / FadeInSeconds);
+            fadeIn = t / FadeInSeconds;
             yield return null;
         }
-        source.volume = Volume;
+        fadeIn = 1f;
+    }
+
+    void Update()
+    {
+        if (source == null) return;
+
+        indoorMix = Mathf.MoveTowards(indoorMix, indoors ? 1f : 0f, Time.unscaledDeltaTime / IndoorFadeSeconds);
+
+        source.volume = Volume * fadeIn * Mathf.Lerp(1f, IndoorVolumeScale, indoorMix);
+        if (lowPass != null)
+        {
+            // Sweep the cutoff on a log scale so the muffling sounds even.
+            float logCut = Mathf.Lerp(Mathf.Log(OutdoorCutoff), Mathf.Log(IndoorCutoff), indoorMix);
+            lowPass.cutoffFrequency = Mathf.Exp(logCut);
+        }
     }
 }
