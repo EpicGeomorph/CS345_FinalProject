@@ -12,6 +12,7 @@ public class Level3Position : MonoBehaviour
         {
             player.transform.position = leave.transform.position;
             Level3Music.SetInside(true);
+            Rain.SetIndoors(true);
         });
     }
 
@@ -21,6 +22,7 @@ public class Level3Position : MonoBehaviour
         {
             player.transform.position = enter.transform.position;
             Level3Music.SetInside(false);
+            Rain.SetIndoors(false);
         });
     }
 }
