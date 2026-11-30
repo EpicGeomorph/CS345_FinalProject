@@ -9,8 +9,9 @@ using UnityEngine.UI;
 // The case board: press Tab to see every piece of evidence found so far, pinned to a corkboard as photos.
 // Evidence is pinned when its item lands in the inventory (InspectableItem calls Pin), when the CCTV tape
 // has played, and when someone talks (Testimony). It stays pinned until a new case starts.
-// Across the top sits the chapter's theory (CaseTheory): click a card to put it on the next open claim,
-// click a claim to take its card back off. Red string runs from each card to the claim it backs up.
+// Once every clue the chapter's theory (CaseTheory) needs is pinned, the theory appears across the top, so
+// its claims never give the answers away early. Click a card to put it on the next open claim, click a
+// claim to take its card back off. Red string runs from each card to the claim it backs up.
 public class CaseBoard : MonoBehaviour
 {
     static readonly string[] CaseStarts = { "Tutorial", "Level_1" };   // the prologue's case, then the main case
@@ -97,13 +98,33 @@ public class CaseBoard : MonoBehaviour
     /// <summary>Pins evidence to the board (once) and shows a short "pinned" note. Open, if given, gets a PLAY button on the card.</summary>
     public static void Pin(string key, string title, Sprite picture, UnityAction open)
     {
-        if (instance == null) return;
+        if (instance == null || IsPinned(key)) return;
+        var theory = CaseTheory.Current;
+        bool wasReady = Ready(theory);
+        pinned.Add(new Evidence(key, title, picture, open));
+        instance.ShowToast(!wasReady && Ready(theory)
+            ? "New theory on the case board   (TAB)"
+            : $"Pinned to case board: <b>{title}</b>   (TAB)");
+    }
+
+    static bool IsPinned(string key)
+    {
         foreach (var evidence in pinned)
         {
-            if (evidence.key == key) return;
+            if (evidence.key == key) return true;
         }
-        pinned.Add(new Evidence(key, title, picture, open));
-        instance.ShowToast(title);
+        return false;
+    }
+
+    /// <summary>True once every clue the theory needs is on the board, so showing its claims gives nothing away.</summary>
+    static bool Ready(CaseTheory.Theory theory)
+    {
+        if (theory == null) return false;
+        foreach (var claim in theory.claims)
+        {
+            if (!IsPinned(claim.evidence)) return false;
+        }
+        return true;
     }
 
     void Awake()
@@ -210,9 +231,9 @@ public class CaseBoard : MonoBehaviour
         UIBuild.Stretch(toastText.rectTransform);
     }
 
-    void ShowToast(string title)
+    void ShowToast(string message)
     {
-        toastText.text = $"Pinned to case board: <b>{title}</b>   (TAB)";
+        toastText.text = message;
         if (toastRoutine != null) StopCoroutine(toastRoutine);
         toastRoutine = StartCoroutine(ToastRoutine());
     }
@@ -248,7 +269,8 @@ public class CaseBoard : MonoBehaviour
             foreach (Transform child in container) Destroy(child.gameObject);
         }
         var theory = CaseTheory.Current;
-        bool choosing = theory != null && !theory.solved;
+        bool ready = Ready(theory);
+        bool choosing = ready && !theory.solved;
         emptyText.enabled = pinned.Count == 0;
         footer.text = choosing ? "Click a clue to put it on the theory   ·   TAB  close" : "TAB  close";
 
@@ -267,13 +289,18 @@ public class CaseBoard : MonoBehaviour
             cardPins[evidence.key] = CardsCentre + position + new Vector2(0, CardSize.y / 2f - 12f);
         }
 
-        if (theory != null)
+        if (ready)
         {
             var slotEnds = BuildTheory(theory);
             for (int i = 0; i < theory.placed.Length; i++)
             {
                 if (theory.placed[i] != null) RedString(cardPins[theory.placed[i]], slotEnds[i]);
             }
+        }
+        else if (theory != null)
+        {
+            var waiting = UIBuild.Text("Waiting", theoryCard, "Keep investigating. A theory comes together once every clue is found.", 28, UIBuild.Paper, FontStyles.Italic);
+            UIBuild.Place(waiting.rectTransform, Vector2.zero, new Vector2(1400, 50));
         }
         foreach (var pin in cardPins.Values)
         {
