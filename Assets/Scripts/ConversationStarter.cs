@@ -35,9 +35,9 @@ public class ConversationStarter : MonoBehaviour
     {
         if (player)
         {
-            // Not while a conversation is already open, so E can't restart it halfway through.
+            // Not while a conversation, the Inspect popup or the case board is open, so E can't start one behind them.
             if (Vector3.Distance(player.transform.position, transform.position) < InteractRange && Input.GetKeyDown(KeyCode.E)
-                && !ConversationManager.Instance.IsConversationActive)
+                && !PlayerControl.Busy())
             {
                 ConversationManager.Instance.StartConversation(myConversation);
             }

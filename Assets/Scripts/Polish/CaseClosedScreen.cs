@@ -27,22 +27,19 @@ public class CaseClosedScreen : MonoBehaviour
     CanvasGroup stampGroup;
     CanvasGroup buttons;
 
+    static CaseClosedScreen showing;
+
+    public static bool IsShowing => showing != null;
+
     public static void Show()
     {
-        if (FindFirstObjectByType<CaseClosedScreen>() != null) return;
-        new GameObject("CaseClosedScreen").AddComponent<CaseClosedScreen>();
+        if (IsShowing) return;
+        showing = new GameObject("CaseClosedScreen").AddComponent<CaseClosedScreen>();
     }
 
     void Start()
     {
-        // Stop the player walking around behind the ending.
-        var player = FindFirstObjectByType<PlayerHandler>();
-        if (player != null)
-        {
-            var body = player.GetComponent<Rigidbody2D>();
-            if (body != null) body.linearVelocity = Vector2.zero;
-            player.enabled = false;
-        }
+        PlayerControl.Freeze(true); // no walking around behind the ending
 
         if (FindFirstObjectByType<EventSystem>() == null)
         {

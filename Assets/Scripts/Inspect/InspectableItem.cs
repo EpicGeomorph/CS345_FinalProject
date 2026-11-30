@@ -41,6 +41,8 @@ public class InspectableItem : MonoBehaviour
         {
             Debug.LogWarning($"InspectableItem on '{name}' has no Button to click.", this);
         }
+
+        CaseBoard.Pin(this); // the item just landed in the inventory, so it goes on the case board
     }
 
     public void Open()

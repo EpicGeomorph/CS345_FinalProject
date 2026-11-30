@@ -1,12 +1,11 @@
 using System.Collections.Generic;
-using DialogueEditor;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Shows a small bobbing "E" key above whatever the player can talk to or use right now.
 // It uses the same range as ConversationStarter, so the prompt is visible exactly when E works.
-// Hidden while a conversation or the Inspect popup is open.
+// Hidden while a conversation, the Inspect popup, the case board or the ending is open.
 public class InteractPrompt : MonoBehaviour
 {
     const float HeightAboveSpot = 1.6f;   // world units above the conversation spot
@@ -64,7 +63,7 @@ public class InteractPrompt : MonoBehaviour
     void LateUpdate()
     {
         if (cam == null) cam = Camera.main;
-        ConversationStarter nearest = Busy() ? null : Nearest();
+        ConversationStarter nearest = PlayerControl.Busy() ? null : Nearest();
 
         float targetAlpha = nearest != null ? 1f : 0f;
         keyGroup.alpha = Mathf.MoveTowards(keyGroup.alpha, targetAlpha, Time.unscaledDeltaTime * FadeSpeed);
@@ -76,13 +75,6 @@ public class InteractPrompt : MonoBehaviour
         RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, uiCamera, out Vector2 local);
         local.y += Mathf.Sin(Time.unscaledTime * BobSpeed) * BobPixels;
         key.anchoredPosition = local;
-    }
-
-    static bool Busy()
-    {
-        var conversation = ConversationManager.Instance;
-        if (conversation != null && conversation.IsConversationActive) return true;
-        return InspectUI.Instance != null && InspectUI.Instance.IsOpen;
     }
 
     ConversationStarter Nearest()
