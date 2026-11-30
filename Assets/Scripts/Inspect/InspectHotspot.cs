@@ -47,6 +47,7 @@ public class InspectHotspot : MonoBehaviour
         key = hotspotKey;
 
         button = GetComponent<Button>();
+        if (GetComponent<HotspotGlow>() == null) gameObject.AddComponent<HotspotGlow>();
         button.onClick.RemoveListener(OnClick);
         button.onClick.AddListener(OnClick);
 

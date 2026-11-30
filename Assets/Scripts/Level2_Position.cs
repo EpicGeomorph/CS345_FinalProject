@@ -10,25 +10,37 @@ public class Level2_Position : MonoBehaviour
 
     public void EnterRestaurant()
     {
-        player.transform.position = leave_r_chat.transform.position;
-        AmbientAudio.SetIndoors(true);
+        SceneFader.Dip(() =>
+        {
+            player.transform.position = leave_r_chat.transform.position;
+            AmbientAudio.SetIndoors(true);
+        });
     }
 
     public void LeaveRestaurant()
     {
-        player.transform.position = enter_r_chat.transform.position;
-        AmbientAudio.SetIndoors(false);
+        SceneFader.Dip(() =>
+        {
+            player.transform.position = enter_r_chat.transform.position;
+            AmbientAudio.SetIndoors(false);
+        });
     }
 
     public void EnterMechanic()
     {
-        player.transform.position = leave_m_chat.transform.position;
-        AmbientAudio.SetIndoors(true);
+        SceneFader.Dip(() =>
+        {
+            player.transform.position = leave_m_chat.transform.position;
+            AmbientAudio.SetIndoors(true);
+        });
     }
 
     public void LeaveMechanic()
     {
-        player.transform.position = enter_m_chat.transform.position;
-        AmbientAudio.SetIndoors(false);
+        SceneFader.Dip(() =>
+        {
+            player.transform.position = enter_m_chat.transform.position;
+            AmbientAudio.SetIndoors(false);
+        });
     }
 }
