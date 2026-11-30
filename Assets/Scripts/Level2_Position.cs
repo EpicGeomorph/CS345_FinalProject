@@ -14,7 +14,6 @@ public class Level2_Position : MonoBehaviour
         {
             player.transform.position = leave_r_chat.transform.position;
             AmbientAudio.SetIndoors(true);
-            Rain.SetIndoors(true);
         });
     }
 
@@ -24,7 +23,6 @@ public class Level2_Position : MonoBehaviour
         {
             player.transform.position = enter_r_chat.transform.position;
             AmbientAudio.SetIndoors(false);
-            Rain.SetIndoors(false);
         });
     }
 
@@ -34,7 +32,6 @@ public class Level2_Position : MonoBehaviour
         {
             player.transform.position = leave_m_chat.transform.position;
             AmbientAudio.SetIndoors(true);
-            Rain.SetIndoors(true);
         });
     }
 
@@ -44,7 +41,6 @@ public class Level2_Position : MonoBehaviour
         {
             player.transform.position = enter_m_chat.transform.position;
             AmbientAudio.SetIndoors(false);
-            Rain.SetIndoors(false);
         });
     }
 }
