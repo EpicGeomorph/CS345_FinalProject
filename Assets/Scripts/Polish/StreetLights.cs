@@ -17,10 +17,11 @@ public class StreetLights : MonoBehaviour
     const int GroundOrder = 1;                        // above roads and floors (0), under people and props
 
     // Shop sprite, sign text, sign centre (0-1 across and up the sprite), sign width (fraction of the shop), colour.
+    // Signs hang just above the doors: the camera only shows the bottom third of a shop from the street.
     static readonly (string sprite, string text, Vector2 spot, float width, Color color)[] Signs =
     {
-        ("MechanicStore_0", "JOE'S MECHANIC SHOP", new Vector2(0.63f, 0.62f), 0.62f, new Color(0.65f, 0.9f, 1f)),
-        ("Restaurant_0", "RESTAURANT", new Vector2(0.5f, 0.83f), 0.55f, new Color(1f, 0.72f, 0.45f)),
+        ("MechanicStore_0", "JOE'S MECHANIC SHOP", new Vector2(0.69f, 0.31f), 0.56f, new Color(0.65f, 0.9f, 1f)),
+        ("Restaurant_0", "RESTAURANT", new Vector2(0.5f, 0.34f), 0.5f, new Color(1f, 0.72f, 0.45f)),
     };
     const float SignAspect = 0.18f;                   // height / width
     static readonly Color SignBoard = new Color(0.06f, 0.06f, 0.08f, 0.92f);
