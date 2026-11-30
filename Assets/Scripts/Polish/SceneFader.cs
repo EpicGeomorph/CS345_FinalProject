@@ -48,8 +48,7 @@ public class SceneFader : MonoBehaviour
         group = black.gameObject.AddComponent<CanvasGroup>();
         group.alpha = 1f;
         SceneManager.sceneLoaded += OnSceneLoaded;
-        StartCoroutine(Fade(0f, SceneFadeSeconds)); // first scene, in case sceneLoaded already fired
-
+        StartCoroutine(Fade(0f, SceneFadeSeconds)); // sceneLoaded doesn't fire for the scene the game starts in
     }
 
     void OnDestroy()

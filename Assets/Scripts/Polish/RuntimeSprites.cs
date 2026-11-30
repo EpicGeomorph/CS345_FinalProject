@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Sprites made in code for the lamp glow and the shop signs, so no art files are needed.
+// Sprites made in code (a plain square and a soft glow), so no art files are needed.
 // Each one is built once, the first time it is used.
 public static class RuntimeSprites
 {

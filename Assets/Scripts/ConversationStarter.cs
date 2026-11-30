@@ -35,7 +35,7 @@ public class ConversationStarter : MonoBehaviour
     {
         if (player)
         {
-            // Not while a conversation, the Inspect popup or the case board is open, so E can't start one behind them.
+            // Not while something else is on screen (PlayerControl.Busy), so E can't start a conversation behind it.
             if (Vector3.Distance(player.transform.position, transform.position) < InteractRange && Input.GetKeyDown(KeyCode.E)
                 && !PlayerControl.Busy())
             {

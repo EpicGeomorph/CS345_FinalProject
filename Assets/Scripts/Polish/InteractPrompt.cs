@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 // Shows a small bobbing "E" key above whatever the player can talk to or use right now.
 // It uses the same range as ConversationStarter, so the prompt is visible exactly when E works.
-// Hidden while a conversation, the Inspect popup, the case board or the ending is open.
+// Hidden whenever something else is on screen (PlayerControl.Busy).
 public class InteractPrompt : MonoBehaviour
 {
     const float HeightAboveSpot = 1.6f;   // world units above the conversation spot
@@ -16,7 +16,6 @@ public class InteractPrompt : MonoBehaviour
     readonly List<ConversationStarter> starters = new List<ConversationStarter>();
     Transform player;
     Camera cam;
-    Canvas canvas;
     RectTransform canvasRect;
     RectTransform key;
     CanvasGroup keyGroup;
@@ -26,15 +25,15 @@ public class InteractPrompt : MonoBehaviour
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
-        Spawn(SceneManager.GetActiveScene());
+        Spawn();
     }
 
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode == LoadSceneMode.Single) Spawn(scene);
+        if (mode == LoadSceneMode.Single) Spawn();
     }
 
-    static void Spawn(Scene scene)
+    static void Spawn()
     {
         if (FindFirstObjectByType<ConversationStarter>() == null) return; // no talking in this scene
         if (FindFirstObjectByType<InteractPrompt>() != null) return;
@@ -43,12 +42,11 @@ public class InteractPrompt : MonoBehaviour
 
     void Start()
     {
-        var player = FindFirstObjectByType<PlayerHandler>();
-        if (player != null) this.player = player.transform;
+        var handler = FindFirstObjectByType<PlayerHandler>();
+        if (handler != null) player = handler.transform;
         starters.AddRange(FindObjectsByType<ConversationStarter>(FindObjectsSortMode.None));
 
-        canvas = UIBuild.OverlayCanvas(gameObject, 40, clickable: false); // under the Inspect popup (50)
-        canvasRect = canvas.GetComponent<RectTransform>();
+        canvasRect = UIBuild.OverlayCanvas(gameObject, 40, clickable: false).GetComponent<RectTransform>(); // under the Inspect popup (50)
 
         key = UIBuild.Panel("Key", transform, new Color(0.08f, 0.08f, 0.1f, 0.85f), raycast: false);
         key.sizeDelta = new Vector2(46, 46);
@@ -71,8 +69,7 @@ public class InteractPrompt : MonoBehaviour
 
         Vector3 world = nearest.transform.position + Vector3.up * HeightAboveSpot;
         Vector2 screen = cam.WorldToScreenPoint(world);
-        Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, uiCamera, out Vector2 local);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local); // null: an overlay canvas has no camera
         local.y += Mathf.Sin(Time.unscaledTime * BobSpeed) * BobPixels;
         key.anchoredPosition = local;
     }

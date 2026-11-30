@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Small helpers for building UI in code (used by the fade, the "E" prompt, hotspot glow and the ending).
+// Small helpers for building UI in code, shared by the screens in this folder.
 public static class UIBuild
 {
     public static readonly Color Paper = new Color(0.93f, 0.89f, 0.80f);

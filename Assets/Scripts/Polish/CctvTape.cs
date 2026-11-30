@@ -41,6 +41,7 @@ public class CctvTape : MonoBehaviour
     bool intro;            // the first showing freezes the player and pins the tape to the board afterwards
     bool closing;
     float clock;
+    int shownSecond = -1;  // the clock text is only rebuilt when the second changes
     CanvasGroup group;
     RectTransform feed;
     RectTransform carRect;
@@ -104,7 +105,11 @@ public class CctvTape : MonoBehaviour
     void Update()
     {
         clock += Time.unscaledDeltaTime;
-        timestamp.text = System.TimeSpan.FromSeconds(StartClock + clock).ToString(@"hh\:mm\:ss") + " AM";
+        if ((int)clock != shownSecond)
+        {
+            shownSecond = (int)clock;
+            timestamp.text = System.TimeSpan.FromSeconds(StartClock + shownSecond).ToString(@"hh\:mm\:ss") + " AM";
+        }
         rec.enabled = Mathf.Repeat(clock, 1f) < 0.6f;
         grain.uvRect = new Rect(Random.value, Random.value, grain.uvRect.width, grain.uvRect.height); // the grain crawls
         if (!closing && Input.GetKeyDown(KeyCode.Escape))
