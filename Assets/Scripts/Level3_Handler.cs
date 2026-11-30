@@ -72,9 +72,13 @@ public class Level3_Handler : MonoBehaviour
 
     public void Confrontation()
     {
-        quest_text.text = "Talk to the Supervisor";
+        quest_text.text = CaseTheory.Prompt;
 
-        finish_level_chat.transform.position = transform.position;
+        CaseTheory.WhenSolved(() =>
+        {
+            quest_text.text = "Talk to the Supervisor";
+            finish_level_chat.transform.position = transform.position;
+        });
         boss_defeat_chat.transform.position = boss_final_chat.transform.position;
         Destroy(boss_final_chat);
     }

@@ -69,6 +69,7 @@ public class ChapterCard : MonoBehaviour
         UIBuild.Place(heading.rectTransform, new Vector2(0, -30), new Vector2(1200, 80));
         heading.maxVisibleCharacters = 0;
 
+        while (CctvTape.IsPlaying) yield return null; // Chapter 1 opens on the CCTV tape; the title follows it
         yield return UITween.Wait(StartDelay);
         for (int i = 1; i <= title.Length; i++)
         {

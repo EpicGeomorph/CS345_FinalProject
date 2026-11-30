@@ -2,39 +2,54 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// The case board: press Tab to see every piece of evidence found so far, pinned to a corkboard
-// as photos and joined with red string. Evidence is pinned when its item lands in the inventory
-// (InspectableItem calls Pin), and stays pinned across levels until a new game starts.
+// The case board: press Tab to see every piece of evidence found so far, pinned to a corkboard as photos.
+// Evidence is pinned when its item lands in the inventory (InspectableItem calls Pin), when the CCTV tape
+// has played, and when someone talks (Testimony). It stays pinned until a new case starts.
+// Across the top sits the chapter's theory (CaseTheory): click a card to put it on the next open claim,
+// click a claim to take its card back off. Red string runs from each card to the claim it backs up.
 public class CaseBoard : MonoBehaviour
 {
-    const string FirstScene = "Tutorial";
+    static readonly string[] CaseStarts = { "Tutorial", "Level_1" };   // the prologue's case, then the main case
     const KeyCode ToggleKey = KeyCode.Tab;
     const float FadeSeconds = 0.15f;
     const float ToastSeconds = 2.5f;
+    const string SolvedLine = "That's it. Time to tell the Supervisor.";
 
-    const int Columns = 4;
-    static readonly Vector2 CardSize = new Vector2(250, 290);
-    static readonly Vector2 CardSpacing = new Vector2(370, 350);
+    const int Columns = 5;
+    static readonly Vector2 CardSize = new Vector2(190, 220);
+    static readonly Vector2 CardSpacing = new Vector2(280, 245);
+    static readonly Vector2 CardsCentre = new Vector2(0, -190);
     static readonly float[] CardTilt = { -4f, 3f, -2f, 5f, -3f, 2f, 4f, -5f };
+    static readonly Vector2 TheoryCentre = new Vector2(0, 250);
+    static readonly Vector2 TheorySize = new Vector2(1480, 250);
+    const float ClaimSpacing = 60f;
+    const float SlotX = 450f;
+    static readonly Vector2 SlotSize = new Vector2(500, 48);
+
     static readonly Color Cork = new Color(0.45f, 0.32f, 0.2f);
     static readonly Color Frame = new Color(0.2f, 0.13f, 0.08f);
     static readonly Color StringRed = new Color(0.72f, 0.1f, 0.1f);
     static readonly Color Ink = new Color(0.12f, 0.1f, 0.08f);
+    static readonly Color FadedInk = new Color(0.12f, 0.1f, 0.08f, 0.45f);
+    static readonly Color SlotColor = new Color(0f, 0f, 0f, 0.06f);
 
     readonly struct Evidence
     {
         public readonly string key;
         public readonly string title;
         public readonly Sprite picture;
+        public readonly UnityAction open;    // the card's PLAY button does this (null: no button)
 
-        public Evidence(string key, string title, Sprite picture)
+        public Evidence(string key, string title, Sprite picture, UnityAction open)
         {
             this.key = key;
             this.title = title;
             this.picture = picture;
+            this.open = open;
         }
     }
 
@@ -42,12 +57,20 @@ public class CaseBoard : MonoBehaviour
     static CaseBoard instance;
 
     CanvasGroup board;
+    RectTransform theoryCard;
     RectTransform cards;
+    RectTransform strings;
+    RectTransform pins;
     TextMeshProUGUI emptyText;
+    TextMeshProUGUI statusText;
+    TextMeshProUGUI footer;
     CanvasGroup toast;
     TextMeshProUGUI toastText;
     Coroutine toastRoutine;
     Coroutine fadeRoutine;
+    AudioSource audioSource;
+    AudioClip clickSound;
+    AudioClip solvedSound;
     bool open;
 
     public static bool IsOpen => instance != null && instance.open;
@@ -56,6 +79,7 @@ public class CaseBoard : MonoBehaviour
     static void Bootstrap()
     {
         pinned.Clear(); // a fresh play session starts with an empty board
+        CaseTheory.Reset();
         var go = new GameObject("CaseBoard");
         DontDestroyOnLoad(go);
         instance = go.AddComponent<CaseBoard>();
@@ -64,21 +88,30 @@ public class CaseBoard : MonoBehaviour
     /// <summary>Pins an inventory item to the board (once) and shows a short "pinned" note.</summary>
     public static void Pin(InspectableItem item)
     {
-        if (instance == null) return;
-        foreach (var evidence in pinned)
-        {
-            if (evidence.key == item.ItemKey) return;
-        }
         // The close-up picture if the item has one, otherwise its inventory icon.
         var button = item.GetComponentInChildren<Button>();
         Sprite picture = item.inspectSprite != null ? item.inspectSprite : button != null ? button.image.sprite : null;
-        pinned.Add(new Evidence(item.ItemKey, item.title, picture));
-        instance.ShowToast(item.title);
+        Pin(item.ItemKey, item.title, picture, null);
+    }
+
+    /// <summary>Pins evidence to the board (once) and shows a short "pinned" note. Open, if given, gets a PLAY button on the card.</summary>
+    public static void Pin(string key, string title, Sprite picture, UnityAction open)
+    {
+        if (instance == null) return;
+        foreach (var evidence in pinned)
+        {
+            if (evidence.key == key) return;
+        }
+        pinned.Add(new Evidence(key, title, picture, open));
+        instance.ShowToast(title);
     }
 
     void Awake()
     {
         UIBuild.OverlayCanvas(gameObject, 45, clickable: true); // over the "E" prompt (40), under Inspect (50)
+        audioSource = gameObject.AddComponent<AudioSource>();
+        clickSound = Resources.Load<AudioClip>("Audio/UIClick");
+        solvedSound = Resources.Load<AudioClip>("Audio/InspectSparkle");
         BuildBoard();
         BuildToast();
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -89,13 +122,20 @@ public class CaseBoard : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
-    static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == FirstScene) pinned.Clear(); // Play Again starts a new case
+        if (System.Array.IndexOf(CaseStarts, scene.name) >= 0)
+        {
+            pinned.Clear();
+            CaseTheory.Reset();
+        }
+        CaseTheory.LevelLoaded(scene.name);
+        statusText.text = "";
     }
 
     void Update()
     {
+        if (CctvTape.IsPlaying) return; // the tape plays over the board; its Esc skips the tape, not the board
         if (Input.GetKeyDown(ToggleKey))
         {
             if (open) SetOpen(false);
@@ -110,7 +150,7 @@ public class CaseBoard : MonoBehaviour
     void SetOpen(bool value)
     {
         open = value;
-        if (open) LayOutCards();
+        if (open) LayOut();
         board.blocksRaycasts = open; // stops clicks reaching the inventory behind the board
         PlayerControl.Freeze(open);
         if (fadeRoutine != null) StopCoroutine(fadeRoutine);
@@ -129,19 +169,32 @@ public class CaseBoard : MonoBehaviour
         UIBuild.Place(cork, Vector2.zero, new Vector2(1640, 960));
         UIBuild.Border(cork, Frame, 16f);
 
-        var heading = UIBuild.Text("Heading", cork, "CASE BOARD", 44, UIBuild.Paper, FontStyles.Bold);
-        UIBuild.Place(heading.rectTransform, new Vector2(0, 420), new Vector2(1000, 60));
+        var heading = UIBuild.Text("Heading", cork, "CASE BOARD", 40, UIBuild.Paper, FontStyles.Bold);
+        UIBuild.Place(heading.rectTransform, new Vector2(0, 432), new Vector2(1000, 56));
         heading.characterSpacing = 16;
 
-        var hint = UIBuild.Text("Hint", cork, "TAB  close", 22, UIBuild.Paper, FontStyles.Normal);
-        UIBuild.Place(hint.rectTransform, new Vector2(0, -440), new Vector2(600, 30));
+        statusText = UIBuild.Text("Status", cork, "", 26, UIBuild.Paper, FontStyles.Italic);
+        UIBuild.Place(statusText.rectTransform, new Vector2(0, 100), new Vector2(1400, 40));
+
+        footer = UIBuild.Text("Footer", cork, "", 22, UIBuild.Paper, FontStyles.Normal);
+        UIBuild.Place(footer.rectTransform, new Vector2(0, -448), new Vector2(1000, 30));
 
         emptyText = UIBuild.Text("Empty", cork, "No evidence yet. Search the scene and talk to people.", 30, UIBuild.Paper, FontStyles.Italic);
-        UIBuild.Place(emptyText.rectTransform, Vector2.zero, new Vector2(1200, 60));
+        UIBuild.Place(emptyText.rectTransform, CardsCentre, new Vector2(1200, 60));
 
-        cards = new GameObject("Cards", typeof(RectTransform)).GetComponent<RectTransform>();
-        cards.SetParent(cork, false);
-        UIBuild.Place(cards, new Vector2(0, -20), Vector2.zero);
+        // Drawn in this order: the theory, the cards, the string over them, the pins on top.
+        theoryCard = Container("Theory", cork, TheoryCentre);
+        cards = Container("Cards", cork, CardsCentre);
+        strings = Container("Strings", cork, Vector2.zero);
+        pins = Container("Pins", cork, Vector2.zero);
+    }
+
+    static RectTransform Container(string name, Transform parent, Vector2 position)
+    {
+        var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        UIBuild.Place(rect, position, Vector2.zero);
+        return rect;
     }
 
     void BuildToast()
@@ -171,13 +224,35 @@ public class CaseBoard : MonoBehaviour
         yield return UITween.Fade(toast, 0f, 0.6f);
     }
 
-    /// <summary>Rebuilds the cards (rows of four), then the string from pin to pin, then the pins on top.</summary>
-    void LayOutCards()
+    void CardClicked(string key)
     {
-        foreach (Transform child in cards) Destroy(child.gameObject);
-        emptyText.enabled = pinned.Count == 0;
+        string hint = CaseTheory.Place(key);
+        statusText.text = hint ?? (CaseTheory.Solved ? SolvedLine : "");
+        audioSource.PlayOneShot(CaseTheory.Solved ? solvedSound : clickSound);
+        LayOut();
+    }
 
-        var pins = new Vector2[pinned.Count];
+    void ClaimClicked(int claim)
+    {
+        CaseTheory.Remove(claim);
+        statusText.text = "";
+        audioSource.PlayOneShot(clickSound);
+        LayOut();
+    }
+
+    /// <summary>Rebuilds the theory, the cards (rows of five), the string from cards to claims, and the pins.</summary>
+    void LayOut()
+    {
+        foreach (var container in new[] { theoryCard, cards, strings, pins })
+        {
+            foreach (Transform child in container) Destroy(child.gameObject);
+        }
+        var theory = CaseTheory.Current;
+        bool choosing = theory != null && !theory.solved;
+        emptyText.enabled = pinned.Count == 0;
+        footer.text = choosing ? "Click a clue to put it on the theory   ·   TAB  close" : "TAB  close";
+
+        var cardPins = new Dictionary<string, Vector2>();
         int rows = (pinned.Count + Columns - 1) / Columns;
         for (int i = 0; i < pinned.Count; i++)
         {
@@ -186,39 +261,113 @@ public class CaseBoard : MonoBehaviour
             var position = new Vector2(
                 (i % Columns - (inRow - 1) / 2f) * CardSpacing.x,
                 ((rows - 1) / 2f - row) * CardSpacing.y);
-            Card(pinned[i], position, CardTilt[i % CardTilt.Length]);
-            pins[i] = position + new Vector2(0, CardSize.y / 2f - 14f);
+            var evidence = pinned[i];
+            bool placeable = choosing && System.Array.IndexOf(theory.placed, evidence.key) < 0;
+            Card(evidence, position, CardTilt[i % CardTilt.Length], placeable);
+            cardPins[evidence.key] = CardsCentre + position + new Vector2(0, CardSize.y / 2f - 12f);
         }
-        for (int i = 1; i < pins.Length; i++) RedString(pins[i - 1], pins[i]);
-        foreach (var pin in pins)
+
+        if (theory != null)
         {
-            UIBuild.Place(UIBuild.Panel("Pin", cards, StringRed, raycast: false), pin, new Vector2(16, 16));
+            var slotEnds = BuildTheory(theory);
+            for (int i = 0; i < theory.placed.Length; i++)
+            {
+                if (theory.placed[i] != null) RedString(cardPins[theory.placed[i]], slotEnds[i]);
+            }
+        }
+        foreach (var pin in cardPins.Values)
+        {
+            UIBuild.Place(UIBuild.Panel("Pin", pins, StringRed, raycast: false), pin, new Vector2(14, 14));
         }
     }
 
-    void Card(Evidence evidence, Vector2 position, float tilt)
+    /// <summary>The theory card: its title, one row per claim with a slot for a card. Returns where each slot's string ends.</summary>
+    Vector2[] BuildTheory(CaseTheory.Theory theory)
     {
-        var card = UIBuild.Panel("Card", cards, UIBuild.Paper, raycast: false);
+        var card = UIBuild.Panel("Card", theoryCard, UIBuild.Paper, raycast: false);
+        UIBuild.Place(card, Vector2.zero, TheorySize);
+        var title = UIBuild.Text("Title", card, "THEORY:   " + theory.title, 30, Ink, FontStyles.Bold);
+        UIBuild.Place(title.rectTransform, new Vector2(0, TheorySize.y / 2f - 36f), new Vector2(TheorySize.x - 80f, 44));
+        title.alignment = TextAlignmentOptions.Left;
+
+        var ends = new Vector2[theory.claims.Length];
+        float top = (theory.claims.Length - 1) / 2f * ClaimSpacing - 22f;
+        for (int i = 0; i < theory.claims.Length; i++)
+        {
+            float y = top - i * ClaimSpacing;
+            var claim = UIBuild.Text("Claim", card, theory.claims[i].text, 26, Ink, FontStyles.Normal);
+            UIBuild.Place(claim.rectTransform, new Vector2(-260f, y), new Vector2(880f, 48f));
+            claim.alignment = TextAlignmentOptions.Left;
+
+            string key = theory.placed[i];
+            bool removable = key != null && !theory.solved;
+            var slot = UIBuild.Panel("Slot", card, SlotColor, raycast: removable);
+            UIBuild.Place(slot, new Vector2(SlotX, y), SlotSize);
+            UIBuild.Border(slot, Ink, 2f);
+            var label = UIBuild.Text("Label", slot, key == null ? "click a clue below" : TitleOf(key), 22,
+                key == null ? FadedInk : Ink, key == null ? FontStyles.Italic : FontStyles.Bold);
+            UIBuild.Stretch(label.rectTransform);
+            if (removable)
+            {
+                int index = i;
+                slot.gameObject.AddComponent<Button>().onClick.AddListener(() => ClaimClicked(index));
+            }
+            ends[i] = TheoryCentre + new Vector2(SlotX - SlotSize.x / 2f, y);
+        }
+
+        if (theory.solved)
+        {
+            var stamp = UIBuild.Panel("Stamp", card, Color.clear, raycast: false);
+            UIBuild.Place(stamp, new Vector2(SlotX - 30f, -10f), new Vector2(380, 96));
+            stamp.localRotation = Quaternion.Euler(0, 0, -8f);
+            UIBuild.Border(stamp, StringRed, 5f);
+            UIBuild.Stretch(UIBuild.Text("Text", stamp, "CONFIRMED", 56, StringRed, FontStyles.Bold).rectTransform);
+        }
+        return ends;
+    }
+
+    static string TitleOf(string key)
+    {
+        foreach (var evidence in pinned)
+        {
+            if (evidence.key == key) return evidence.title;
+        }
+        return key;
+    }
+
+    void Card(Evidence evidence, Vector2 position, float tilt, bool placeable)
+    {
+        var card = UIBuild.Panel("Card", cards, UIBuild.Paper, raycast: placeable);
         UIBuild.Place(card, position, CardSize);
         card.localRotation = Quaternion.Euler(0, 0, tilt);
+        if (placeable) card.gameObject.AddComponent<Button>().onClick.AddListener(() => CardClicked(evidence.key));
 
+        var photoSize = CardSize - new Vector2(24, 70);
         var photo = UIBuild.Panel("Photo", card, evidence.picture != null ? Color.white : Ink, raycast: false);
-        UIBuild.Place(photo, new Vector2(0, 22), CardSize - new Vector2(30, 90));
+        UIBuild.Place(photo, new Vector2(0, 16), photoSize);
         var image = photo.GetComponent<Image>();
         image.sprite = evidence.picture;
         image.preserveAspect = true;
 
-        var caption = UIBuild.Text("Caption", card, evidence.title, 24, Ink, FontStyles.Bold);
-        UIBuild.Place(caption.rectTransform, new Vector2(0, -CardSize.y / 2f + 32f), new Vector2(CardSize.x - 20, 50));
+        if (evidence.open != null)
+        {
+            var play = UIBuild.Panel("Play", card, Ink);
+            UIBuild.Place(play, new Vector2(photoSize.x / 2f - 40f, 16f - photoSize.y / 2f + 18f), new Vector2(72, 28));
+            play.gameObject.AddComponent<Button>().onClick.AddListener(evidence.open);
+            UIBuild.Stretch(UIBuild.Text("Text", play, "PLAY", 18, UIBuild.Paper, FontStyles.Bold).rectTransform);
+        }
+
+        var caption = UIBuild.Text("Caption", card, evidence.title, 20, Ink, FontStyles.Bold);
+        UIBuild.Place(caption.rectTransform, new Vector2(0, -CardSize.y / 2f + 26f), new Vector2(CardSize.x - 16, 40));
         caption.enableAutoSizing = true;
-        caption.fontSizeMin = 14;
-        caption.fontSizeMax = 24;
+        caption.fontSizeMin = 12;
+        caption.fontSizeMax = 20;
     }
 
     void RedString(Vector2 from, Vector2 to)
     {
         Vector2 span = to - from;
-        var line = UIBuild.Panel("String", cards, StringRed, raycast: false);
+        var line = UIBuild.Panel("String", strings, StringRed, raycast: false);
         UIBuild.Place(line, (from + to) / 2f, new Vector2(span.magnitude, 3f));
         line.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(span.y, span.x) * Mathf.Rad2Deg);
     }
