@@ -5,12 +5,14 @@ using UnityEngine;
 public static class Testimony
 {
     public const string JoeConfession = "JoeConfession";
+    public const string SalStatement = "SalStatement";
     public const string WaiterTip = "WaiterTip";
 
     // Key, card title, the speaker's sprite in the scene.
     static readonly (string key, string title, string portrait)[] Statements =
     {
         (JoeConfession, "Joe's Confession", "Mechanic_0"),
+        (SalStatement, "Sal's Statement", "captainimage_0"),
         (WaiterTip, "Waiter's Tip", "Waiter_0"),
     };
 

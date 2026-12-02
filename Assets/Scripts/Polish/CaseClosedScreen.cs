@@ -4,25 +4,60 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// The ending of the game. Levelhandler.NextLevel() calls CaseClosedScreen.Show() after Level_3.
-// Builds its own UI in code, so nothing needs to be added to the scene:
-// fades to black, stamps "CASE CLOSED", sums up the case, then offers Play Again / Quit.
+// The ending of the game: the verdict as the front page of The Dirt Digger, the paper Leonardo wrote for.
+// Levelhandler.NextLevel() calls CaseClosedScreen.Show() after Level_3. Builds its own UI in code, so nothing
+// needs to be added to the scene. Which page prints depends on the garage the player accused (Accusation):
+//   Joe's: Lombardi is convicted and Leonardo's story finally runs. CASE CLOSED, then Play Again / Quit.
+//   Sal's: an innocent man is jailed and Lombardi walks. A closing card shows the truth, then the stamp
+//          says THE WRONG MAN, with Reopen the Case (back to Level 1.5) / Quit.
 public class CaseClosedScreen : MonoBehaviour
 {
     const string FirstScene = "Tutorial";
+    const string ReopenScene = "Level_1_5";
+    const float ReadSeconds = 7f;   // time to read the wrong man's front page before the closing card
 
-    static readonly string[] CaseSummary =
+    readonly struct FrontPage
     {
-        "Victim: an investigative journalist.",
-        "Cause: brake lines cut by a bribed mechanic.",
-        "Paid for by: the Lombardi crime family.",
-        "The files he died for are now evidence.",
-    };
+        public readonly string headline;
+        public readonly string subhead;
+        public readonly string column;
+        public readonly string byline;
+        public readonly string body;
+
+        public FrontPage(string headline, string subhead, string column, string byline, string body)
+        {
+            this.headline = headline;
+            this.subhead = subhead;
+            this.column = column;
+            this.byline = byline;
+            this.body = body;
+        }
+    }
+
+    static readonly FrontPage Convicted = new FrontPage(
+        "LOMBARDI CONVICTED IN JOURNALIST'S MURDER",
+        "Mechanic's confession seals the case against the crime boss.",
+        "THE LOMBARDI FILES",
+        "by Leonardo Divil",
+        "Printed as he left it. For two years this reporter followed the Lombardi family's money from the docks " +
+        "to City Hall. These are the files he died for.");
+
+    static readonly FrontPage WrongMan = new FrontPage(
+        "MECHANIC JAILED FOR JOURNALIST'S DEATH",
+        "Crime boss walks free. \"The files prove a grudge, not a murder,\" judge rules.",
+        "GARAGE OWNER SENTENCED",
+        "by our staff reporter",
+        "Sal, owner of Sal's Garage on Main Street, swore to the end that he turned the job down. Without a " +
+        "confession, the case against Lombardi fell apart in an afternoon.");
+
+    const string Truth = "Across town, Joe pays for his mother's medicine.\nIn cash.";
 
     static readonly Color StampRed = new Color(0.72f, 0.12f, 0.10f);
+    static readonly Color Ink = new Color(0.12f, 0.1f, 0.08f);
 
     CanvasGroup blackout;
-    CanvasGroup content;
+    CanvasGroup page;
+    CanvasGroup truth;
     RectTransform stamp;
     CanvasGroup stampGroup;
     CanvasGroup buttons;
@@ -59,46 +94,86 @@ public class CaseClosedScreen : MonoBehaviour
         blackout = black.gameObject.AddComponent<CanvasGroup>();
         blackout.alpha = 0f;
 
-        var root = new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>();
-        root.SetParent(transform, false);
-        UIBuild.Stretch(root);
-        content = root.gameObject.AddComponent<CanvasGroup>();
-        content.alpha = 0f;
+        page = BuildFrontPage(Accusation.WrongMan ? WrongMan : Convicted);
 
-        var title = UIBuild.Text("Title", root, "THE LOMBARDI FILE", 46, UIBuild.Paper, FontStyles.Bold);
-        UIBuild.Place(title.rectTransform, new Vector2(0, 300), new Vector2(1400, 80));
-        title.characterSpacing = 12;
+        var truthText = UIBuild.Text("Truth", transform, Truth, 44, UIBuild.Paper, FontStyles.Italic);
+        UIBuild.Place(truthText.rectTransform, new Vector2(0, 80), new Vector2(1400, 160));
+        truth = truthText.gameObject.AddComponent<CanvasGroup>();
+        truth.alpha = 0f;
 
-        var summary = UIBuild.Text("Summary", root, string.Join("\n", CaseSummary), 34, UIBuild.Paper, FontStyles.Normal);
-        summary.lineSpacing = 25;
-        UIBuild.Place(summary.rectTransform, new Vector2(0, 90), new Vector2(1400, 300));
-
+        // In the front page's bottom corner; on the wrong path, under the closing card once the page has gone.
         stamp = new GameObject("Stamp", typeof(RectTransform)).GetComponent<RectTransform>();
-        stamp.SetParent(root, false);
-        UIBuild.Place(stamp, new Vector2(0, -150), new Vector2(760, 170));
+        stamp.SetParent(transform, false);
+        UIBuild.Place(stamp, Accusation.WrongMan ? new Vector2(0, -120) : new Vector2(320, -280), new Vector2(640, 180));
         stamp.localRotation = Quaternion.Euler(0, 0, 8f);
         stampGroup = stamp.gameObject.AddComponent<CanvasGroup>();
         stampGroup.alpha = 0f;
         UIBuild.Border(stamp, StampRed, 8f);
-        var stampText = UIBuild.Text("StampText", stamp, "CASE CLOSED", 110, StampRed, FontStyles.Bold);
+        var stampText = UIBuild.Text("StampText", stamp,
+            Accusation.WrongMan ? "CASE CLOSED\n<size=55%>THE WRONG MAN</size>" : "CASE CLOSED", 110, StampRed, FontStyles.Bold);
         UIBuild.Stretch(stampText.rectTransform);
         stampText.characterSpacing = 6;
+        stampText.margin = new Vector4(24, 12, 24, 12);
+        stampText.textWrappingMode = TextWrappingModes.NoWrap;   // each line shrinks to fit inside the border
+        stampText.enableAutoSizing = true;
+        stampText.fontSizeMax = 110;
 
         var row = new GameObject("Buttons", typeof(RectTransform)).GetComponent<RectTransform>();
-        row.SetParent(root, false);
-        UIBuild.Place(row, new Vector2(0, -380), new Vector2(800, 90));
+        row.SetParent(transform, false);
+        UIBuild.Place(row, new Vector2(0, -460), new Vector2(1000, 90));
         buttons = row.gameObject.AddComponent<CanvasGroup>();
         buttons.alpha = 0f;
         buttons.interactable = false;
         buttons.blocksRaycasts = false;
-        Button(row, "Play Again", new Vector2(-190, 0), () => SceneFader.LoadScene(FirstScene));
-        Button(row, "Quit", new Vector2(190, 0), Quit);
+        if (Accusation.WrongMan) Button(row, "Reopen the Case", new Vector2(-240, 0), () => SceneFader.LoadScene(ReopenScene));
+        else Button(row, "Play Again", new Vector2(-240, 0), () => SceneFader.LoadScene(FirstScene));
+        Button(row, "Quit", new Vector2(240, 0), Quit);
+    }
+
+    /// <summary>A newspaper front page: the masthead, the headline and one column.</summary>
+    CanvasGroup BuildFrontPage(FrontPage news)
+    {
+        var paper = UIBuild.Panel("FrontPage", transform, UIBuild.Paper, raycast: false);
+        UIBuild.Place(paper, new Vector2(0, 40), new Vector2(1100, 820));
+
+        PageText(paper, "THE DIRT DIGGER", 84, FontStyles.Bold, 360, 100).characterSpacing = 8;
+        Rule(paper, 298);
+        PageText(paper, "MAIN STREET EDITION          NOVEMBER 30          FIVE CENTS", 20, FontStyles.Bold, 272, 30);
+        Rule(paper, 248);
+        PageText(paper, news.headline, 62, FontStyles.Bold, 160, 160);
+        PageText(paper, news.subhead, 30, FontStyles.Italic, 40, 80);
+        Rule(paper, -10);
+        PageText(paper, news.column, 36, FontStyles.Bold, -60, 50);
+        PageText(paper, news.byline, 22, FontStyles.Italic, -102, 30);
+        PageText(paper, news.body, 26, FontStyles.Normal, -165, 90);
+
+        var group = paper.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        return group;
+    }
+
+    static TextMeshProUGUI PageText(Transform paper, string value, float size, FontStyles style, float y, float height)
+    {
+        var text = UIBuild.Text("Text", paper, value, size, Ink, style);
+        UIBuild.Place(text.rectTransform, new Vector2(0, y), new Vector2(980, height));
+        return text;
+    }
+
+    static void Rule(Transform paper, float y)
+    {
+        UIBuild.Place(UIBuild.Panel("Rule", paper, Ink, raycast: false), new Vector2(0, y), new Vector2(1000, 3));
     }
 
     IEnumerator Play()
     {
         yield return UITween.Fade(blackout, 1f, 1.5f);
-        yield return UITween.Fade(content, 1f, 1.2f);
+        yield return UITween.Fade(page, 1f, 1.2f);
+        if (Accusation.WrongMan)
+        {
+            yield return UITween.Wait(ReadSeconds);
+            yield return UITween.Fade(page, 0f, 1f);
+            yield return UITween.Fade(truth, 1f, 1.5f);
+        }
         yield return UITween.Wait(0.8f);
 
         // Stamp slams down: starts big, snaps to size.
@@ -131,7 +206,7 @@ public class CaseClosedScreen : MonoBehaviour
     static void Button(Transform parent, string label, Vector2 position, UnityEngine.Events.UnityAction onClick)
     {
         var rect = UIBuild.Panel(label, parent, new Color(1f, 1f, 1f, 0.06f));
-        UIBuild.Place(rect, position, new Vector2(320, 80));
+        UIBuild.Place(rect, position, new Vector2(420, 80));
         UIBuild.Border(rect, UIBuild.Paper, 2f);
         var button = rect.gameObject.AddComponent<Button>();
         var colors = button.colors;

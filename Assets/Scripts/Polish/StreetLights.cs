@@ -6,7 +6,8 @@ using UnityEngine.SceneManagement;
 // Night-time lights on the street, added on every scene load without editing any scene:
 //   - every street lamp gets a warm halo round its lantern and a pool of light on the ground
 //   - the shops in the table below get a big lit sign that flickers now and then
-// Lamps and shops are found by their sprite, so new ones placed in any level light up on their own.
+// Lamps are found by their sprite, so new ones placed in any level light up on their own. Shops are found by
+// their object's name, since the three garages share one sprite but each has its own sign.
 public class StreetLights : MonoBehaviour
 {
     const string LampSprite = "StreetLamp_0";
@@ -16,11 +17,13 @@ public class StreetLights : MonoBehaviour
     const float PoolAlpha = 0.18f;
     const int GroundOrder = 1;                        // above roads and floors (0), under people and props
 
-    // Shop sprite, sign text, sign centre (0-1 across and up the sprite), sign width (fraction of the shop), colour.
+    // Shop object, sign text, sign centre (0-1 across and up the sprite), sign width (fraction of the shop), colour.
     // Signs hang just above the doors: the camera only shows the bottom third of a shop from the street.
-    static readonly (string sprite, string text, Vector2 spot, float width, Color color)[] Signs =
+    static readonly (string shop, string text, Vector2 spot, float width, Color color)[] Signs =
     {
         ("MechanicStore_0", "JOE'S MECHANIC SHOP", new Vector2(0.69f, 0.31f), 0.56f, new Color(0.65f, 0.9f, 1f)),
+        ("SalsGarage", "SAL'S GARAGE", new Vector2(0.69f, 0.31f), 0.56f, new Color(1f, 0.45f, 0.4f)),
+        ("MurphysGarage", "MURPHY'S MOTOR REPAIR", new Vector2(0.69f, 0.31f), 0.56f, new Color(0.6f, 1f, 0.6f)),
         ("Restaurant_0", "RESTAURANT", new Vector2(0.5f, 0.34f), 0.5f, new Color(1f, 0.72f, 0.45f)),
     };
     const float SignAspect = 0.18f;                   // height / width
@@ -65,7 +68,7 @@ public class StreetLights : MonoBehaviour
             if (sprite.sprite.name == LampSprite) AddLampGlow(sprite);
             foreach (var sign in Signs)
             {
-                if (sprite.sprite.name == sign.sprite) AddSign(sprite, sign.text, sign.spot, sign.width, sign.color);
+                if (sprite.gameObject.name == sign.shop) AddSign(sprite, sign.text, sign.spot, sign.width, sign.color);
             }
         }
         enabled = signs.Count > 0; // only signs need a per-frame update

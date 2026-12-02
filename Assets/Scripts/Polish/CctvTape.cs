@@ -9,6 +9,8 @@ using UnityEngine.UI;
 // street lamp, the car, the wrecked lamp post) behind a grainy CCTV overlay, so no video file is needed.
 // The headlight glare hides the car's damage until the impact, and its tail lights stay dim the whole
 // way: the driver never braked.
+// On a replay, Space pauses the tape. Paused while the wreck sits under the lamp, E enhances the frame to
+// show the car's real plate, which is pinned to the board: the plate on the wreck was swapped after the crash.
 public class CctvTape : MonoBehaviour
 {
     const string IntroScene = "Level_1";
@@ -17,6 +19,9 @@ public class CctvTape : MonoBehaviour
     const string CarSprite = "CrashedCar_0";
     const string WreckSprite = "WreckedLampPost_0";
     public const string Title = "CCTV Tape";      // also the tape's key on the case board
+    public const string PlateStill = "PlateStill"; // the enhanced plate's key on the case board
+    const string Plate = "4KL 792";                // the car's real plate
+    const string Date = "NOV 14";
 
     // Layout, in canvas pixels (1920x1080, centre at 0,0).
     const float TileSize = 900f;
@@ -40,6 +45,8 @@ public class CctvTape : MonoBehaviour
 
     bool intro;            // the first showing freezes the player and pins the tape to the board afterwards
     bool closing;
+    bool paused;
+    bool readable;         // the wreck is under the lamp, so a paused frame shows the plate
     float clock;
     int shownSecond = -1;  // the clock text is only rebuilt when the second changes
     CanvasGroup group;
@@ -49,10 +56,14 @@ public class CctvTape : MonoBehaviour
     Image headlights;
     Image flash;
     RawImage grain;
+    RectTransform enhanced;
     TextMeshProUGUI rec;
     TextMeshProUGUI timestamp;
+    TextMeshProUGUI pauseNote;
 
     public static bool IsPlaying => playing != null;
+
+    float Step => paused ? 0f : Time.unscaledDeltaTime;   // the tape's own clock, which stops while paused
 
     /// <summary>Plays the tape again (the case board's CCTV card calls this).</summary>
     public static void Replay() => Play(false);
@@ -104,28 +115,58 @@ public class CctvTape : MonoBehaviour
 
     void Update()
     {
-        clock += Time.unscaledDeltaTime;
+        clock += Step;
         if ((int)clock != shownSecond)
         {
             shownSecond = (int)clock;
-            timestamp.text = System.TimeSpan.FromSeconds(StartClock + shownSecond).ToString(@"hh\:mm\:ss") + " AM";
+            timestamp.text = Date + "   " + System.TimeSpan.FromSeconds(StartClock + shownSecond).ToString(@"hh\:mm\:ss") + " AM";
         }
-        rec.enabled = Mathf.Repeat(clock, 1f) < 0.6f;
+        rec.enabled = !paused && Mathf.Repeat(clock, 1f) < 0.6f;
         grain.uvRect = new Rect(Random.value, Random.value, grain.uvRect.width, grain.uvRect.height); // the grain crawls
-        if (!closing && Input.GetKeyDown(KeyCode.Escape))
+        if (closing) return;
+        if (Input.GetKeyDown(KeyCode.Escape))
         {
             StopAllCoroutines();
             StartCoroutine(Close());
         }
+        else if (!intro && Input.GetKeyDown(KeyCode.Space))
+        {
+            SetPaused(!paused);
+        }
+        else if (paused && readable && Input.GetKeyDown(KeyCode.E))
+        {
+            Enhance();
+        }
+    }
+
+    void SetPaused(bool value)
+    {
+        paused = value;
+        pauseNote.enabled = paused;
+        pauseNote.text = readable ? "PAUSED      E  enhance" : "PAUSED      too dark to read the plate";
+        enhanced.gameObject.SetActive(false);
+    }
+
+    void Enhance()
+    {
+        enhanced.gameObject.SetActive(true);
+        pauseNote.text = "PAUSED      SPACE  resume";
+        CaseBoard.Pin(PlateStill, "Plate " + Plate, car, null);
+    }
+
+    /// <summary>Waits on the tape's own clock, so a pause holds the frame.</summary>
+    IEnumerator Wait(float seconds)
+    {
+        for (float t = 0f; t < seconds; t += Step) yield return null;
     }
 
     IEnumerator Footage()
     {
         yield return Static(0.4f);                 // the tape starts
-        yield return UITween.Wait(1f);             // the empty street
+        yield return Wait(1f);                     // the empty street
         float carWidth = Width(car, CarHeight);
         float impactX = LampX - carWidth * 0.45f;
-        for (float t = 0f; t < DriveSeconds; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < DriveSeconds; t += Step)
         {
             float p = t / DriveSeconds;
             float swerve = Mathf.Sin(t * 9f) * 10f * p;   // fighting the wheel
@@ -139,7 +180,8 @@ public class CctvTape : MonoBehaviour
         lampImage.sprite = wreck;
         lampImage.rectTransform.pivot = WreckPivot;
         lampImage.rectTransform.sizeDelta = new Vector2(Width(wreck, LampHeight), LampHeight);
-        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.35f)
+        readable = true;                           // the wreck sits under the lamp, headlights out
+        for (float t = 0f; t < 1f; t += Step / 0.35f)
         {
             feed.anchoredPosition = Random.insideUnitCircle * 14f * (1f - t);   // the pole shakes the camera
             flash.color = new Color(1f, 1f, 1f, 0.6f * (1f - t));
@@ -147,7 +189,8 @@ public class CctvTape : MonoBehaviour
         }
         feed.anchoredPosition = Vector2.zero;
         flash.color = Color.clear;
-        yield return UITween.Wait(2f);
+        yield return Wait(2f);
+        readable = false;
         yield return Static(0.8f);                 // signal lost
     }
 
@@ -166,7 +209,7 @@ public class CctvTape : MonoBehaviour
     IEnumerator Static(float seconds)
     {
         grain.color = new Color(1f, 1f, 1f, StaticAlpha);
-        yield return UITween.Wait(seconds);
+        yield return Wait(seconds);
         grain.color = new Color(1f, 1f, 1f, GrainAlpha);
     }
 
@@ -189,11 +232,13 @@ public class CctvTape : MonoBehaviour
         carRect = Picture("Car", feed, car, new Vector2(CarStartX, LaneY), carSize, new Vector2(0.5f, 0.5f)).rectTransform;
         Picture("TailLight", carRect, RuntimeSprites.Glow, new Vector2(-carSize.x * 0.45f, -carSize.y * 0.09f), Vector2.one * 50f, new Vector2(0.5f, 0.5f))
             .color = new Color(1f, 0.2f, 0.15f, 0.35f);   // dim: the brakes were never touched
+        Picture("Plate", carRect, null, new Vector2(-carSize.x * 0.46f, -carSize.y * 0.14f), new Vector2(22f, 11f), new Vector2(0.5f, 0.5f)); // too small to read
         headlights = Picture("Headlights", carRect, RuntimeSprites.Glow, new Vector2(carSize.x * 0.46f, -carSize.y * 0.05f), Vector2.one * 380f, new Vector2(0.5f, 0.5f));
         headlights.color = new Color(1f, 1f, 0.95f, 1f);   // the glare hides the damage until the impact
 
         flash = UIBuild.Panel("Flash", feed, Color.clear, raycast: false).GetComponent<Image>();
         UIBuild.Stretch(flash.rectTransform);
+        BuildEnhanced();
 
         if (scanlineTexture == null) scanlineTexture = Scanlines();
         if (grainTexture == null) grainTexture = Grain();
@@ -204,7 +249,23 @@ public class CctvTape : MonoBehaviour
         Label("Camera", "CAM 04   MAIN ST", new Vector2(-560f, 480f), TextAlignmentOptions.Left, UIBuild.Paper);
         rec = Label("Rec", "● REC", new Vector2(560f, 480f), TextAlignmentOptions.Right, new Color(1f, 0.25f, 0.2f));
         timestamp = Label("Time", "", new Vector2(-560f, -480f), TextAlignmentOptions.Left, UIBuild.Paper);
-        Label("Skip", "ESC  skip", new Vector2(560f, -480f), TextAlignmentOptions.Right, new Color(1f, 1f, 1f, 0.5f));
+        Label("Keys", intro ? "ESC  skip" : "SPACE  pause      ESC  close", new Vector2(560f, -480f), TextAlignmentOptions.Right, new Color(1f, 1f, 1f, 0.5f));
+        pauseNote = Label("Paused", "", new Vector2(0f, 400f), TextAlignmentOptions.Center, UIBuild.Paper);
+        pauseNote.enabled = false;
+    }
+
+    /// <summary>The enhanced frame: the car's rear plate blown up, hidden until E is pressed on a paused frame.</summary>
+    void BuildEnhanced()
+    {
+        enhanced = UIBuild.Panel("Enhanced", transform, new Color(0f, 0f, 0f, 0.8f), raycast: false);
+        UIBuild.Stretch(enhanced);
+        var plate = UIBuild.Panel("Plate", enhanced, Tint, raycast: false);
+        UIBuild.Place(plate, new Vector2(0f, -20f), new Vector2(620f, 230f));
+        UIBuild.Border(plate, Color.black, 10f);
+        UIBuild.Stretch(UIBuild.Text("Number", plate, Plate, 130, Color.black, FontStyles.Bold).rectTransform);
+        var label = UIBuild.Text("Label", enhanced, "ENHANCED  ×8   REAR PLATE", 34, UIBuild.Paper, FontStyles.Bold);
+        UIBuild.Place(label.rectTransform, new Vector2(0f, 160f), new Vector2(900f, 50f));
+        enhanced.gameObject.SetActive(false);
     }
 
     static float Width(Sprite sprite, float height) => height * sprite.rect.width / sprite.rect.height;

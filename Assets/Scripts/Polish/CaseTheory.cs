@@ -3,6 +3,7 @@ using UnityEngine.Events;
 // The theory the player proves on the case board in each chapter: a few claims, each backed by one
 // piece of evidence. The level's report to the Supervisor only unlocks once the theory is proven
 // (Level1_Chat checks Solved; Level2Handler and Level3_Handler hand their report to WhenSolved).
+// Level 1.5 has no theory: a theory that turned CONFIRMED would tell the player which garage was right.
 public static class CaseTheory
 {
     public const string Prompt = "Connect the clues on the case board (TAB)";
@@ -10,15 +11,20 @@ public static class CaseTheory
     public readonly struct Claim
     {
         public readonly string text;
-        public readonly string evidence;   // the key of the card that proves it
-        public readonly string hint;       // the detective's nudge when the wrong card is on it
+        public readonly string hint;              // the detective's nudge when the wrong card is on it
+        readonly string evidence;                 // the key of the card that proves it
+        readonly string wrongManEvidence;         // the card that proves it instead once Sal is accused (null: the same card)
 
-        public Claim(string text, string evidence, string hint)
+        public Claim(string text, string evidence, string hint, string wrongManEvidence = null)
         {
             this.text = text;
             this.evidence = evidence;
             this.hint = hint;
+            this.wrongManEvidence = wrongManEvidence;
         }
+
+        /// <summary>The key of the card that proves the claim on the path the player is on.</summary>
+        public string Evidence => Accusation.WrongMan && wrongManEvidence != null ? wrongManEvidence : evidence;
     }
 
     public sealed class Theory
@@ -44,13 +50,14 @@ public static class CaseTheory
             new Claim("Leonardo Divil was a journalist.", "Level1_PressPass", "Something he carried says what he did for a living."),
             new Claim("He never slowed down.", CctvTape.Title, "The street camera caught how he drove."),
             new Claim("Someone cut his brake lines.", "Level1_Picture", "I took a picture under that car.")),
+        // The claims below hold on both paths; only the mechanic's card changes (Accusation).
         new Theory("Level_2", "Someone paid for this.",
-            new Claim("Joe cut the brake lines.", Testimony.JoeConfession, "Somebody around here worked on that car."),
-            new Claim("Lombardi wanted a \"rat\" squished.", Testimony.WaiterTip, "Someone overheard the boss talking."),
-            new Claim("Lombardi's crew can be found.", "Level2_Address", "I need somewhere to look for them.")),
+            new Claim("Someone ordered the killing.", Testimony.WaiterTip, "Someone overheard the men who ordered it."),
+            new Claim("A mechanic was offered money for the job.", Testimony.JoeConfession, "The mechanic had plenty to say.", Testimony.SalStatement),
+            new Claim("The money leads to one address.", "Level2_Address", "I need somewhere to look for them.")),
         new Theory("Level_3", "Lombardi had him killed.",
             new Claim("Leonardo was about to expose the family.", "PrivateFiles", "His name is on papers somewhere in this factory."),
-            new Claim("Lombardi paid Joe to cut the brakes.", Testimony.JoeConfession, "Joe told me who paid him.")),
+            new Claim("Lombardi paid a mechanic to cut the brakes.", Testimony.JoeConfession, "The mechanic told me who was paying.", Testimony.SalStatement)),
     };
 
     static UnityAction report;
@@ -92,7 +99,7 @@ public static class CaseTheory
         string hint = null;
         for (int i = 0; i < theory.claims.Length; i++)
         {
-            if (theory.placed[i] == theory.claims[i].evidence) continue;
+            if (theory.placed[i] == theory.claims[i].Evidence) continue;
             hint ??= theory.claims[i].hint;
             theory.placed[i] = null;
         }

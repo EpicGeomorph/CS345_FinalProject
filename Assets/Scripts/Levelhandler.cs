@@ -13,6 +13,9 @@ public class Levelhandler : MonoBehaviour
                 SceneFader.LoadScene("Level_1");
                 break;
             case "Level_1":
+                SceneFader.LoadScene("Level_1_5");
+                break;
+            case "Level_1_5":
                 SceneFader.LoadScene("Level_2");
                 break;
             case "Level_2":

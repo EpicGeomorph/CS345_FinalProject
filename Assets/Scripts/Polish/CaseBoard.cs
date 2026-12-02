@@ -8,7 +8,8 @@ using UnityEngine.UI;
 
 // The case board: press Tab to see every piece of evidence found so far, pinned to a corkboard as photos.
 // Evidence is pinned when its item lands in the inventory (InspectableItem calls Pin), when the CCTV tape
-// has played, and when someone talks (Testimony). It stays pinned until a new case starts.
+// has played, and when someone talks (Testimony). It stays pinned until a new case starts. A level played a
+// second time (Reopen the Case) starts from the board as it was when that level first opened.
 // Once every clue the chapter's theory (CaseTheory) needs is pinned, the theory appears across the top, so
 // its claims never give the answers away early. Click a card to put it on the next open claim, click a
 // claim to take its card back off. Red string runs from each card to the claim it backs up.
@@ -58,6 +59,7 @@ public class CaseBoard : MonoBehaviour
     }
 
     static readonly List<Evidence> pinned = new List<Evidence>();
+    static readonly List<(string scene, List<Evidence> board)> levelStarts = new List<(string, List<Evidence>)>(); // in the order played
     static CaseBoard instance;
 
     CanvasGroup board;
@@ -84,6 +86,7 @@ public class CaseBoard : MonoBehaviour
     static void Bootstrap()
     {
         pinned.Clear(); // a fresh play session starts with an empty board
+        levelStarts.Clear();
         CaseTheory.Reset();
         var go = new GameObject("CaseBoard");
         DontDestroyOnLoad(go);
@@ -111,7 +114,7 @@ public class CaseBoard : MonoBehaviour
             : $"Pinned to case board: <b>{title}</b>   (TAB)");
     }
 
-    static bool IsPinned(string key)
+    public static bool IsPinned(string key)
     {
         foreach (var evidence in pinned)
         {
@@ -126,7 +129,7 @@ public class CaseBoard : MonoBehaviour
         if (theory == null) return false;
         foreach (var claim in theory.claims)
         {
-            if (!IsPinned(claim.evidence)) return false;
+            if (!IsPinned(claim.Evidence)) return false;
         }
         return true;
     }
@@ -149,10 +152,25 @@ public class CaseBoard : MonoBehaviour
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        int played = levelStarts.FindIndex(start => start.scene == scene.name);
         if (System.Array.IndexOf(CaseStarts, scene.name) >= 0)
         {
             pinned.Clear();
+            levelStarts.Clear();
             CaseTheory.Reset();
+        }
+        else if (played >= 0)
+        {
+            // The level is being played again: back to the board it opened with, every theory unproven,
+            // and the levels after it forget their boards so they're saved afresh this time round.
+            pinned.Clear();
+            pinned.AddRange(levelStarts[played].board);
+            levelStarts.RemoveRange(played + 1, levelStarts.Count - played - 1);
+            CaseTheory.Reset();
+        }
+        else
+        {
+            levelStarts.Add((scene.name, new List<Evidence>(pinned)));
         }
         CaseTheory.LevelLoaded(scene.name);
         statusText.text = "";
