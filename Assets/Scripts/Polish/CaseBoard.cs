@@ -161,6 +161,7 @@ public class CaseBoard : MonoBehaviour
     void Update()
     {
         if (CctvTape.IsPlaying) return; // the tape plays over the board; its Esc skips the tape, not the board
+        if (SceneManager.GetActiveScene().name == "MainMenu") return; // no case board on the title screen
         if (Input.GetKeyDown(ToggleKey))
         {
             if (open) SetOpen(false);

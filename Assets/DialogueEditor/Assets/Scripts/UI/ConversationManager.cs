@@ -86,8 +86,13 @@ namespace DialogueEditor
         // Awake, Start, Destroy, Update
         //--------------------------------------
 
+        // The font set on DialogueText in the prefab; used when a speech node has no font of its own.
+        private TMPro.TMP_FontAsset m_defaultFont;
+
         private void Awake()
         {
+            m_defaultFont = DialogueText != null ? DialogueText.font : null;
+
             // Destroy myself if I am not the singleton
             if (Instance != null && Instance != this)
             {
@@ -486,7 +491,7 @@ namespace DialogueEditor
             }
             else
             {
-                DialogueText.font = null;
+                DialogueText.font = m_defaultFont;
             }
 
             // Set name

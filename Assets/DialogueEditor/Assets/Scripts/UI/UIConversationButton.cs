@@ -43,9 +43,18 @@ namespace DialogueEditor
         // MonoBehaviour
         //--------------------------------------
 
+        // The font set on this button's text in the prefab; used when nothing more specific is set.
+        private TMPro.TMP_FontAsset m_defaultFont;
+
         private void Awake()
         {
             m_rect = GetComponent<RectTransform>();
+            m_defaultFont = TextMesh != null ? TextMesh.font : null;
+        }
+
+        private TMPro.TMP_FontAsset FontOrDefault(TMPro.TMP_FontAsset font)
+        {
+            return font != null ? font : m_defaultFont;
         }
 
         private void Update()
@@ -157,7 +166,7 @@ namespace DialogueEditor
             }
             else
             {
-                TextMesh.font = null;
+                TextMesh.font = m_defaultFont;
             }
         }
 
@@ -181,21 +190,21 @@ namespace DialogueEditor
                 case eButtonType.Option:
                     {
                         TextMesh.text = node.Text;
-                        TextMesh.font = node.TMPFont;
+                        TextMesh.font = FontOrDefault(node.TMPFont);
                     }
                     break;
 
                 case eButtonType.Speech:
                     {
                         TextMesh.text = "Continue.";
-                        TextMesh.font = continueFont;
+                        TextMesh.font = FontOrDefault(continueFont);
                     }
                     break;
 
                 case eButtonType.End:
                     {
                         TextMesh.text = "End.";
-                        TextMesh.font = endFont;
+                        TextMesh.font = FontOrDefault(endFont);
                     }
                     break;
             }
