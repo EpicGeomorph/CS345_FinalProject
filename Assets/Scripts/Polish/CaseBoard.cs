@@ -20,16 +20,19 @@ public class CaseBoard : MonoBehaviour
     const float ToastSeconds = 2.5f;
     const string SolvedLine = "That's it. Time to tell the Supervisor.";
 
-    const int Columns = 5;
-    static readonly Vector2 CardSize = new Vector2(190, 220);
-    static readonly Vector2 CardSpacing = new Vector2(280, 245);
-    static readonly Vector2 CardsCentre = new Vector2(0, -190);
+    static readonly Vector2 CorkSize = new Vector2(1600, 840);
+    const float ScreenFill = 0.9f;          // the most of the screen's height (and width) the board may cover
+    const int Columns = 5;                  // cards per row; more columns open up once two rows are full
+    const float CardsWidth = 1500f;         // the widest a row of cards may get
+    static readonly Vector2 CardSize = new Vector2(160, 190);
+    static readonly Vector2 CardSpacing = new Vector2(240, 205);
+    static readonly Vector2 CardsCentre = new Vector2(0, -140);
     static readonly float[] CardTilt = { -4f, 3f, -2f, 5f, -3f, 2f, 4f, -5f };
-    static readonly Vector2 TheoryCentre = new Vector2(0, 250);
-    static readonly Vector2 TheorySize = new Vector2(1480, 250);
-    const float ClaimSpacing = 60f;
+    static readonly Vector2 TheoryCentre = new Vector2(0, 225);
+    static readonly Vector2 TheorySize = new Vector2(1480, 220);
+    const float ClaimSpacing = 52f;
     const float SlotX = 450f;
-    static readonly Vector2 SlotSize = new Vector2(500, 48);
+    static readonly Vector2 SlotSize = new Vector2(500, 42);
 
     static readonly Color Cork = new Color(0.45f, 0.32f, 0.2f);
     static readonly Color Frame = new Color(0.2f, 0.13f, 0.08f);
@@ -58,6 +61,7 @@ public class CaseBoard : MonoBehaviour
     static CaseBoard instance;
 
     CanvasGroup board;
+    RectTransform cork;
     RectTransform theoryCard;
     RectTransform cards;
     RectTransform strings;
@@ -171,7 +175,11 @@ public class CaseBoard : MonoBehaviour
     void SetOpen(bool value)
     {
         open = value;
-        if (open) LayOut();
+        if (open)
+        {
+            FitToScreen();
+            LayOut();
+        }
         board.blocksRaycasts = open; // stops clicks reaching the inventory behind the board
         PlayerControl.Freeze(open);
         if (fadeRoutine != null) StopCoroutine(fadeRoutine);
@@ -186,19 +194,19 @@ public class CaseBoard : MonoBehaviour
         board.alpha = 0f;
         board.blocksRaycasts = false;
 
-        var cork = UIBuild.Panel("Cork", dim, Cork, raycast: false);
-        UIBuild.Place(cork, Vector2.zero, new Vector2(1640, 960));
-        UIBuild.Border(cork, Frame, 16f);
+        cork = UIBuild.Panel("Cork", dim, Cork, raycast: false);
+        UIBuild.Place(cork, Vector2.zero, CorkSize);
+        UIBuild.Border(cork, Frame, 14f);
 
-        var heading = UIBuild.Text("Heading", cork, "CASE BOARD", 40, UIBuild.Paper, FontStyles.Bold);
-        UIBuild.Place(heading.rectTransform, new Vector2(0, 432), new Vector2(1000, 56));
+        var heading = UIBuild.Text("Heading", cork, "CASE BOARD", 36, UIBuild.Paper, FontStyles.Bold);
+        UIBuild.Place(heading.rectTransform, new Vector2(0, 378), new Vector2(1000, 50));
         heading.characterSpacing = 16;
 
-        statusText = UIBuild.Text("Status", cork, "", 26, UIBuild.Paper, FontStyles.Italic);
-        UIBuild.Place(statusText.rectTransform, new Vector2(0, 100), new Vector2(1400, 40));
+        statusText = UIBuild.Text("Status", cork, "", 24, UIBuild.Paper, FontStyles.Italic);
+        UIBuild.Place(statusText.rectTransform, new Vector2(0, 88), new Vector2(1400, 36));
 
-        footer = UIBuild.Text("Footer", cork, "", 22, UIBuild.Paper, FontStyles.Normal);
-        UIBuild.Place(footer.rectTransform, new Vector2(0, -448), new Vector2(1000, 30));
+        footer = UIBuild.Text("Footer", cork, "", 20, UIBuild.Paper, FontStyles.Normal);
+        UIBuild.Place(footer.rectTransform, new Vector2(0, -392), new Vector2(1000, 28));
 
         emptyText = UIBuild.Text("Empty", cork, "No evidence yet. Search the scene and talk to people.", 30, UIBuild.Paper, FontStyles.Italic);
         UIBuild.Place(emptyText.rectTransform, CardsCentre, new Vector2(1200, 60));
@@ -208,6 +216,14 @@ public class CaseBoard : MonoBehaviour
         cards = Container("Cards", cork, CardsCentre);
         strings = Container("Strings", cork, Vector2.zero);
         pins = Container("Pins", cork, Vector2.zero);
+    }
+
+    /// <summary>Shrinks the board if the screen is too short or narrow for it, so it never runs off the edges.</summary>
+    void FitToScreen()
+    {
+        var screen = ((RectTransform)transform).rect.size;
+        float scale = Mathf.Min(1f, screen.y * ScreenFill / CorkSize.y, screen.x * ScreenFill / CorkSize.x);
+        cork.localScale = new Vector3(scale, scale, 1f);
     }
 
     static RectTransform Container(string name, Transform parent, Vector2 position)
@@ -274,14 +290,17 @@ public class CaseBoard : MonoBehaviour
         emptyText.enabled = pinned.Count == 0;
         footer.text = choosing ? "Click a clue to put it on the theory   ·   TAB  close" : "TAB  close";
 
+        // Never more than two rows of cards: past ten, the rows get longer and the cards closer together.
         var cardPins = new Dictionary<string, Vector2>();
-        int rows = (pinned.Count + Columns - 1) / Columns;
+        int columns = Mathf.Max(Columns, (pinned.Count + 1) / 2);
+        float spacingX = Mathf.Min(CardSpacing.x, (CardsWidth - CardSize.x) / (columns - 1));
+        int rows = (pinned.Count + columns - 1) / columns;
         for (int i = 0; i < pinned.Count; i++)
         {
-            int row = i / Columns;
-            int inRow = Mathf.Min(Columns, pinned.Count - row * Columns);
+            int row = i / columns;
+            int inRow = Mathf.Min(columns, pinned.Count - row * columns);
             var position = new Vector2(
-                (i % Columns - (inRow - 1) / 2f) * CardSpacing.x,
+                (i % columns - (inRow - 1) / 2f) * spacingX,
                 ((rows - 1) / 2f - row) * CardSpacing.y);
             var evidence = pinned[i];
             bool placeable = choosing && System.Array.IndexOf(theory.placed, evidence.key) < 0;
@@ -299,7 +318,7 @@ public class CaseBoard : MonoBehaviour
         }
         else if (theory != null)
         {
-            var waiting = UIBuild.Text("Waiting", theoryCard, "Keep investigating. A theory comes together once every clue is found.", 28, UIBuild.Paper, FontStyles.Italic);
+            var waiting = UIBuild.Text("Waiting", theoryCard, "Keep investigating. A theory comes together once every clue is found.", 26, UIBuild.Paper, FontStyles.Italic);
             UIBuild.Place(waiting.rectTransform, Vector2.zero, new Vector2(1400, 50));
         }
         foreach (var pin in cardPins.Values)
@@ -313,8 +332,8 @@ public class CaseBoard : MonoBehaviour
     {
         var card = UIBuild.Panel("Card", theoryCard, UIBuild.Paper, raycast: false);
         UIBuild.Place(card, Vector2.zero, TheorySize);
-        var title = UIBuild.Text("Title", card, "THEORY:   " + theory.title, 30, Ink, FontStyles.Bold);
-        UIBuild.Place(title.rectTransform, new Vector2(0, TheorySize.y / 2f - 36f), new Vector2(TheorySize.x - 80f, 44));
+        var title = UIBuild.Text("Title", card, "THEORY:   " + theory.title, 28, Ink, FontStyles.Bold);
+        UIBuild.Place(title.rectTransform, new Vector2(0, TheorySize.y / 2f - 30f), new Vector2(TheorySize.x - 80f, 40));
         title.alignment = TextAlignmentOptions.Left;
 
         var ends = new Vector2[theory.claims.Length];
@@ -322,8 +341,8 @@ public class CaseBoard : MonoBehaviour
         for (int i = 0; i < theory.claims.Length; i++)
         {
             float y = top - i * ClaimSpacing;
-            var claim = UIBuild.Text("Claim", card, theory.claims[i].text, 26, Ink, FontStyles.Normal);
-            UIBuild.Place(claim.rectTransform, new Vector2(-260f, y), new Vector2(880f, 48f));
+            var claim = UIBuild.Text("Claim", card, theory.claims[i].text, 24, Ink, FontStyles.Normal);
+            UIBuild.Place(claim.rectTransform, new Vector2(-260f, y), new Vector2(880f, 42f));
             claim.alignment = TextAlignmentOptions.Left;
 
             string key = theory.placed[i];
@@ -345,10 +364,10 @@ public class CaseBoard : MonoBehaviour
         if (theory.solved)
         {
             var stamp = UIBuild.Panel("Stamp", card, Color.clear, raycast: false);
-            UIBuild.Place(stamp, new Vector2(SlotX - 30f, -10f), new Vector2(380, 96));
+            UIBuild.Place(stamp, new Vector2(SlotX - 30f, -10f), new Vector2(360, 84));
             stamp.localRotation = Quaternion.Euler(0, 0, -8f);
             UIBuild.Border(stamp, StringRed, 5f);
-            UIBuild.Stretch(UIBuild.Text("Text", stamp, "CONFIRMED", 56, StringRed, FontStyles.Bold).rectTransform);
+            UIBuild.Stretch(UIBuild.Text("Text", stamp, "CONFIRMED", 50, StringRed, FontStyles.Bold).rectTransform);
         }
         return ends;
     }
@@ -379,16 +398,16 @@ public class CaseBoard : MonoBehaviour
         if (evidence.open != null)
         {
             var play = UIBuild.Panel("Play", card, Ink);
-            UIBuild.Place(play, new Vector2(photoSize.x / 2f - 40f, 16f - photoSize.y / 2f + 18f), new Vector2(72, 28));
+            UIBuild.Place(play, new Vector2(photoSize.x / 2f - 36f, 16f - photoSize.y / 2f + 16f), new Vector2(64, 24));
             play.gameObject.AddComponent<Button>().onClick.AddListener(evidence.open);
-            UIBuild.Stretch(UIBuild.Text("Text", play, "PLAY", 18, UIBuild.Paper, FontStyles.Bold).rectTransform);
+            UIBuild.Stretch(UIBuild.Text("Text", play, "PLAY", 16, UIBuild.Paper, FontStyles.Bold).rectTransform);
         }
 
         var caption = UIBuild.Text("Caption", card, evidence.title, 20, Ink, FontStyles.Bold);
-        UIBuild.Place(caption.rectTransform, new Vector2(0, -CardSize.y / 2f + 26f), new Vector2(CardSize.x - 16, 40));
+        UIBuild.Place(caption.rectTransform, new Vector2(0, -CardSize.y / 2f + 24f), new Vector2(CardSize.x - 14, 36));
         caption.enableAutoSizing = true;
-        caption.fontSizeMin = 12;
-        caption.fontSizeMax = 20;
+        caption.fontSizeMin = 11;
+        caption.fontSizeMax = 18;
     }
 
     void RedString(Vector2 from, Vector2 to)
