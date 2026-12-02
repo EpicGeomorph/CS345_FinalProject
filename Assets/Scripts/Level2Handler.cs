@@ -36,6 +36,7 @@ public class Level2Handler : MonoBehaviour
     {
         Destroy(mechanic_chat);
         talkedToMechanic = true;
+        Testimony.Pin(Testimony.JoeConfession);
 
         final_watier_chat.transform.position = init_waiter_chat.transform.position;
         Destroy(init_waiter_chat);
@@ -46,6 +47,7 @@ public class Level2Handler : MonoBehaviour
         quest_text.text = "Inspect the Note";
         talkedToWaiter = true;
         Destroy(final_watier_chat);
+        Testimony.Pin(Testimony.WaiterTip);
 
         Instantiate(address_item, address_item.transform.position, Quaternion.identity, inventory.transform);
     }
@@ -53,9 +55,13 @@ public class Level2Handler : MonoBehaviour
     // Called by the Address note's inspect hotspot (Level2AddressInspectView > Hotspot_Address)
     public void GotAddress()
     {
-        quest_text.text = "Talk to the Supervisor";
+        quest_text.text = CaseTheory.Prompt;
         gotAddress = true;
 
-        final_chat.transform.position = transform.position;
+        CaseTheory.WhenSolved(() =>
+        {
+            quest_text.text = "Talk to the Supervisor";
+            final_chat.transform.position = transform.position;
+        });
     }
 }

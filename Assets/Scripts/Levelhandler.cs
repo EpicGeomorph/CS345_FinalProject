@@ -10,13 +10,16 @@ public class Levelhandler : MonoBehaviour
         switch(currentScene.name)
         {
             case "Tutorial":
-                SceneManager.LoadScene("Level_1");
+                SceneFader.LoadScene("Level_1");
                 break;
             case "Level_1":
-                SceneManager.LoadScene("Level_2");
+                SceneFader.LoadScene("Level_2");
                 break;
             case "Level_2":
-                SceneManager.LoadScene("Level_3");
+                SceneFader.LoadScene("Level_3");
+                break;
+            case "Level_3":
+                CaseClosedScreen.Show();
                 break;
             default:
                 Debug.Log("Couldn't find scene");

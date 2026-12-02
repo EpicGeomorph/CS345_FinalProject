@@ -18,16 +18,26 @@ public class Level3_Handler : MonoBehaviour
 
     public bool went_inside;
     public bool checked_documents;
+    private ConversationStarter factory_door;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         quest_text.text = "Talk to the Supervisor";
+
+        // The factory stays shut until the Supervisor has handed over the search warrant.
+        factory_door = FindFirstObjectByType<Level3Position>().enter.GetComponent<ConversationStarter>();
+        factory_door.enabled = false;
     }
 
+    // The briefing is over, so the factory opens. This runs as soon as the warrant is taken, so the briefing
+    // can't linger on the Supervisor if the talk is cut short; "Will do" at its very end calls this again, which does nothing.
     public void InitLevel()
     {
+        if (init_chat == null) return;
         Destroy(init_chat);
         quest_text.text = "Go Inside";
+        factory_door.enabled = true;
     }
 
     public void WentInside()
@@ -43,6 +53,7 @@ public class Level3_Handler : MonoBehaviour
     public void GiveSearchWarrant()
     {
         Instantiate(searchwarrant, searchwarrant.transform.position, Quaternion.identity, inventory.transform);
+        InitLevel();
     }
 
     public void InitSearchChats()
@@ -72,9 +83,13 @@ public class Level3_Handler : MonoBehaviour
 
     public void Confrontation()
     {
-        quest_text.text = "Talk to the Supervisor";
+        quest_text.text = CaseTheory.Prompt;
 
-        finish_level_chat.transform.position = transform.position;
+        CaseTheory.WhenSolved(() =>
+        {
+            quest_text.text = "Talk to the Supervisor";
+            finish_level_chat.transform.position = transform.position;
+        });
         boss_defeat_chat.transform.position = boss_final_chat.transform.position;
         Destroy(boss_final_chat);
     }

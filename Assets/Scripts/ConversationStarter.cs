@@ -3,6 +3,9 @@ using DialogueEditor;
 
 public class ConversationStarter : MonoBehaviour
 {
+    // How close the player must be to press E. InteractPrompt uses this too.
+    public const float InteractRange = 1.7f;
+
     [SerializeField] private NPCConversation myConversation;
     private GameObject player;
 
@@ -32,7 +35,9 @@ public class ConversationStarter : MonoBehaviour
     {
         if (player)
         {
-            if (Vector3.Distance(player.transform.position, transform.position) < 1.7 && Input.GetKeyDown(KeyCode.E))
+            // Not while something else is on screen (PlayerControl.Busy), so E can't start a conversation behind it.
+            if (Vector3.Distance(player.transform.position, transform.position) < InteractRange && Input.GetKeyDown(KeyCode.E)
+                && !PlayerControl.Busy())
             {
                 ConversationManager.Instance.StartConversation(myConversation);
             }

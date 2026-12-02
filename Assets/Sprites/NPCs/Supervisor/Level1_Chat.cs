@@ -53,6 +53,11 @@ public class Level1_Chat : MonoBehaviour
     {
         if (InspectedPass && InspectedWallet && talkedToCar && talkedToCorpse)
         {
+            if (!CaseTheory.Solved)
+            {
+                quest_content.text = CaseTheory.Prompt; // prove the theory on the case board first
+                return;
+            }
             quest_content.text = "Talk to Supervisor";
             conclusion_chat.transform.position = transform.position;
         }

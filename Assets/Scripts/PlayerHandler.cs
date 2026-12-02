@@ -32,6 +32,13 @@ public class PlayerHandler : MonoBehaviour
         footstepSource.volume = footstepVolume;
     }
 
+    // Stops the walk animation and footsteps when movement is switched off (PlayerControl.Freeze).
+    void OnDisable()
+    {
+        if (animator != null) animator.SetBool("Walking", false);
+        if (footstepSource != null) footstepSource.Stop();
+    }
+
     // Update is called once per frame
     void Update()
     {
