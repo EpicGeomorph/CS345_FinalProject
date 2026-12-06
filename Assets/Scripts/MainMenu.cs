@@ -45,7 +45,6 @@ public class MainMenu : MonoBehaviour
     const float ClickVolume = 0.6f;
 
     static readonly Color Night = new Color(0.035f, 0.035f, 0.045f);
-    static readonly Color Gold = new Color(0.83f, 0.69f, 0.42f);
 
     CanvasGroup mainButtons;
     CanvasGroup levelButtons;
@@ -115,12 +114,12 @@ public class MainMenu : MonoBehaviour
         // Backing plate so the title reads cleanly against the building.
         var plate = UIBuild.Panel("Plate", root, new Color(0f, 0f, 0f, 0.6f), raycast: false);
         UIBuild.Place(plate, Vector2.zero, new Vector2(980f, 230f));
-        UIBuild.Border(plate, Gold, 3f);
+        UIBuild.Border(plate, UIBuild.AgedPaper, 3f);
         var inner = UIBuild.Panel("Inner", plate, new Color(0, 0, 0, 0), raycast: false);
         UIBuild.Stretch(inner);
         inner.offsetMin = new Vector2(12f, 12f);
         inner.offsetMax = new Vector2(-12f, -12f);
-        UIBuild.Border(inner, new Color(Gold.r, Gold.g, Gold.b, 0.5f), 1.5f);
+        UIBuild.Border(inner, UIBuild.WithAlpha(UIBuild.AgedPaper, 0.5f), 1.5f);
 
         var shadow = MakeText("Shadow", root, "NOIR 1952", 150f, new Color(0f, 0f, 0f, 0.85f));
         shadow.characterSpacing = 18f;
@@ -263,7 +262,7 @@ public class MainMenu : MonoBehaviour
     {
         var rect = UIBuild.Panel(label, parent, new Color(0f, 0f, 0f, 0.55f));
         UIBuild.Place(rect, position, small ? new Vector2(220f, 64f) : new Vector2(320f, 80f));
-        UIBuild.Border(rect, Gold, 2f);
+        UIBuild.Border(rect, UIBuild.AgedPaper, 2f);
 
         var button = rect.gameObject.AddComponent<Button>();
         var colors = button.colors;

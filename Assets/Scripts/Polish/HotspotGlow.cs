@@ -1,13 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// A gentle pulsing gold frame around an inspect hotspot so players can see what to click.
+// A gentle pulsing paper-white frame around an inspect hotspot so players can see what to click.
 // InspectHotspot adds this itself when its view opens. Once the hotspot has been used
 // (its Button is no longer interactable) the frame stops pulsing and dims.
 [RequireComponent(typeof(Button))]
 public class HotspotGlow : MonoBehaviour
 {
-    static readonly Color Gold = new Color(1f, 0.85f, 0.3f);
     const float FrameWidth = 3f;
     const float PulseSpeed = 2.6f;
     const float MinAlpha = 0.25f;
@@ -22,7 +21,7 @@ public class HotspotGlow : MonoBehaviour
     void Awake()
     {
         button = GetComponent<Button>();
-        frame = UIBuild.Border((RectTransform)transform, Gold, FrameWidth);
+        frame = UIBuild.Border((RectTransform)transform, UIBuild.Paper, FrameWidth);
         baseScale = transform.localScale;
     }
 

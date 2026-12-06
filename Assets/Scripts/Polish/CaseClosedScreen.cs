@@ -52,9 +52,6 @@ public class CaseClosedScreen : MonoBehaviour
 
     const string Truth = "Across town, Joe pays for his mother's medicine.\nIn cash.";
 
-    static readonly Color StampRed = new Color(0.72f, 0.12f, 0.10f);
-    static readonly Color Ink = new Color(0.12f, 0.1f, 0.08f);
-
     CanvasGroup blackout;
     CanvasGroup page;
     CanvasGroup truth;
@@ -108,9 +105,9 @@ public class CaseClosedScreen : MonoBehaviour
         stamp.localRotation = Quaternion.Euler(0, 0, 8f);
         stampGroup = stamp.gameObject.AddComponent<CanvasGroup>();
         stampGroup.alpha = 0f;
-        UIBuild.Border(stamp, StampRed, 8f);
+        UIBuild.Border(stamp, UIBuild.Oxblood, 8f);
         var stampText = UIBuild.Text("StampText", stamp,
-            Accusation.WrongMan ? "CASE CLOSED\n<size=55%>THE WRONG MAN</size>" : "CASE CLOSED", 110, StampRed, FontStyles.Bold);
+            Accusation.WrongMan ? "CASE CLOSED\n<size=55%>THE WRONG MAN</size>" : "CASE CLOSED", 110, UIBuild.Oxblood, FontStyles.Bold);
         UIBuild.Stretch(stampText.rectTransform);
         stampText.characterSpacing = 6;
         stampText.margin = new Vector4(24, 12, 24, 12);
@@ -154,14 +151,14 @@ public class CaseClosedScreen : MonoBehaviour
 
     static TextMeshProUGUI PageText(Transform paper, string value, float size, FontStyles style, float y, float height)
     {
-        var text = UIBuild.Text("Text", paper, value, size, Ink, style);
+        var text = UIBuild.Text("Text", paper, value, size, UIBuild.Ink, style);
         UIBuild.Place(text.rectTransform, new Vector2(0, y), new Vector2(980, height));
         return text;
     }
 
     static void Rule(Transform paper, float y)
     {
-        UIBuild.Place(UIBuild.Panel("Rule", paper, Ink, raycast: false), new Vector2(0, y), new Vector2(1000, 3));
+        UIBuild.Place(UIBuild.Panel("Rule", paper, UIBuild.Ink, raycast: false), new Vector2(0, y), new Vector2(1000, 3));
     }
 
     IEnumerator Play()

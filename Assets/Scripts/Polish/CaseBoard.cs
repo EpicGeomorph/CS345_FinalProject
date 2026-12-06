@@ -35,11 +35,6 @@ public class CaseBoard : MonoBehaviour
     const float SlotX = 450f;
     static readonly Vector2 SlotSize = new Vector2(500, 42);
 
-    static readonly Color Cork = new Color(0.45f, 0.32f, 0.2f);
-    static readonly Color Frame = new Color(0.2f, 0.13f, 0.08f);
-    static readonly Color StringRed = new Color(0.72f, 0.1f, 0.1f);
-    static readonly Color Ink = new Color(0.12f, 0.1f, 0.08f);
-    static readonly Color FadedInk = new Color(0.12f, 0.1f, 0.08f, 0.45f);
     static readonly Color SlotColor = new Color(0f, 0f, 0f, 0.06f);
 
     readonly struct Evidence
@@ -213,9 +208,9 @@ public class CaseBoard : MonoBehaviour
         board.alpha = 0f;
         board.blocksRaycasts = false;
 
-        cork = UIBuild.Panel("Cork", dim, Cork, raycast: false);
+        cork = UIBuild.Panel("Cork", dim, UIBuild.Felt, raycast: false);
         UIBuild.Place(cork, Vector2.zero, CorkSize);
-        UIBuild.Border(cork, Frame, 14f);
+        UIBuild.Border(cork, UIBuild.Frame, 14f);
 
         var heading = UIBuild.Text("Heading", cork, "CASE BOARD", 36, UIBuild.Paper, FontStyles.Bold);
         UIBuild.Place(heading.rectTransform, new Vector2(0, 378), new Vector2(1000, 50));
@@ -342,7 +337,7 @@ public class CaseBoard : MonoBehaviour
         }
         foreach (var pin in cardPins.Values)
         {
-            UIBuild.Place(UIBuild.Panel("Pin", pins, StringRed, raycast: false), pin, new Vector2(14, 14));
+            UIBuild.Place(UIBuild.Panel("Pin", pins, UIBuild.Oxblood, raycast: false), pin, new Vector2(14, 14));
         }
     }
 
@@ -351,7 +346,7 @@ public class CaseBoard : MonoBehaviour
     {
         var card = UIBuild.Panel("Card", theoryCard, UIBuild.Paper, raycast: false);
         UIBuild.Place(card, Vector2.zero, TheorySize);
-        var title = UIBuild.Text("Title", card, "THEORY:   " + theory.title, 28, Ink, FontStyles.Bold);
+        var title = UIBuild.Text("Title", card, "THEORY:   " + theory.title, 28, UIBuild.Ink, FontStyles.Bold);
         UIBuild.Place(title.rectTransform, new Vector2(0, TheorySize.y / 2f - 30f), new Vector2(TheorySize.x - 80f, 40));
         title.alignment = TextAlignmentOptions.Left;
 
@@ -360,7 +355,7 @@ public class CaseBoard : MonoBehaviour
         for (int i = 0; i < theory.claims.Length; i++)
         {
             float y = top - i * ClaimSpacing;
-            var claim = UIBuild.Text("Claim", card, theory.claims[i].text, 24, Ink, FontStyles.Normal);
+            var claim = UIBuild.Text("Claim", card, theory.claims[i].text, 24, UIBuild.Ink, FontStyles.Normal);
             UIBuild.Place(claim.rectTransform, new Vector2(-260f, y), new Vector2(880f, 42f));
             claim.alignment = TextAlignmentOptions.Left;
 
@@ -368,9 +363,9 @@ public class CaseBoard : MonoBehaviour
             bool removable = key != null && !theory.solved;
             var slot = UIBuild.Panel("Slot", card, SlotColor, raycast: removable);
             UIBuild.Place(slot, new Vector2(SlotX, y), SlotSize);
-            UIBuild.Border(slot, Ink, 2f);
+            UIBuild.Border(slot, UIBuild.Ink, 2f);
             var label = UIBuild.Text("Label", slot, key == null ? "click a clue below" : TitleOf(key), 22,
-                key == null ? FadedInk : Ink, key == null ? FontStyles.Italic : FontStyles.Bold);
+                key == null ? UIBuild.FadedInk : UIBuild.Ink, key == null ? FontStyles.Italic : FontStyles.Bold);
             UIBuild.Stretch(label.rectTransform);
             if (removable)
             {
@@ -385,8 +380,8 @@ public class CaseBoard : MonoBehaviour
             var stamp = UIBuild.Panel("Stamp", card, Color.clear, raycast: false);
             UIBuild.Place(stamp, new Vector2(SlotX - 30f, -10f), new Vector2(360, 84));
             stamp.localRotation = Quaternion.Euler(0, 0, -8f);
-            UIBuild.Border(stamp, StringRed, 5f);
-            UIBuild.Stretch(UIBuild.Text("Text", stamp, "CONFIRMED", 50, StringRed, FontStyles.Bold).rectTransform);
+            UIBuild.Border(stamp, UIBuild.Oxblood, 5f);
+            UIBuild.Stretch(UIBuild.Text("Text", stamp, "CONFIRMED", 50, UIBuild.Oxblood, FontStyles.Bold).rectTransform);
         }
         return ends;
     }
@@ -408,7 +403,7 @@ public class CaseBoard : MonoBehaviour
         if (placeable) card.gameObject.AddComponent<Button>().onClick.AddListener(() => CardClicked(evidence.key));
 
         var photoSize = CardSize - new Vector2(24, 70);
-        var photo = UIBuild.Panel("Photo", card, evidence.picture != null ? Color.white : Ink, raycast: false);
+        var photo = UIBuild.Panel("Photo", card, evidence.picture != null ? Color.white : UIBuild.Ink, raycast: false);
         UIBuild.Place(photo, new Vector2(0, 16), photoSize);
         var image = photo.GetComponent<Image>();
         image.sprite = evidence.picture;
@@ -416,13 +411,13 @@ public class CaseBoard : MonoBehaviour
 
         if (evidence.open != null)
         {
-            var play = UIBuild.Panel("Play", card, Ink);
+            var play = UIBuild.Panel("Play", card, UIBuild.Ink);
             UIBuild.Place(play, new Vector2(photoSize.x / 2f - 36f, 16f - photoSize.y / 2f + 16f), new Vector2(64, 24));
             play.gameObject.AddComponent<Button>().onClick.AddListener(evidence.open);
             UIBuild.Stretch(UIBuild.Text("Text", play, "PLAY", 16, UIBuild.Paper, FontStyles.Bold).rectTransform);
         }
 
-        var caption = UIBuild.Text("Caption", card, evidence.title, 20, Ink, FontStyles.Bold);
+        var caption = UIBuild.Text("Caption", card, evidence.title, 20, UIBuild.Ink, FontStyles.Bold);
         UIBuild.Place(caption.rectTransform, new Vector2(0, -CardSize.y / 2f + 24f), new Vector2(CardSize.x - 14, 36));
         caption.enableAutoSizing = true;
         caption.fontSizeMin = 11;
@@ -432,7 +427,7 @@ public class CaseBoard : MonoBehaviour
     void RedString(Vector2 from, Vector2 to)
     {
         Vector2 span = to - from;
-        var line = UIBuild.Panel("String", strings, StringRed, raycast: false);
+        var line = UIBuild.Panel("String", strings, UIBuild.Oxblood, raycast: false);
         UIBuild.Place(line, (from + to) / 2f, new Vector2(span.magnitude, 3f));
         line.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(span.y, span.x) * Mathf.Rad2Deg);
     }

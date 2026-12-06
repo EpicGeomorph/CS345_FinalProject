@@ -1,0 +1,63 @@
+using UnityEngine;
+
+// The player's settings, kept in PlayerPrefs under "noir.*" so they last between runs. The settings page
+// changes them; volume and fullscreen are applied here, as soon as they change and again on every boot.
+// Text speed and film grain are only stored, for the dialogue and NoirLook to read.
+public static class GameSettings
+{
+    public enum Speed { Slow, Normal, Fast }
+
+    const string VolumeKey = "noir.MasterVolume";
+    const string TextSpeedKey = "noir.TextSpeed";
+    const string FilmGrainKey = "noir.FilmGrain";
+    const string FullscreenKey = "noir.Fullscreen";
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Apply()
+    {
+        AudioListener.volume = MasterVolume;
+        Screen.fullScreen = Fullscreen;
+    }
+
+    /// <summary>0 to 1.</summary>
+    public static float MasterVolume
+    {
+        get => PlayerPrefs.GetFloat(VolumeKey, 1f);
+        set
+        {
+            PlayerPrefs.SetFloat(VolumeKey, Mathf.Clamp01(value));
+            AudioListener.volume = MasterVolume;
+        }
+    }
+
+    public static Speed TextSpeed
+    {
+        get => (Speed)PlayerPrefs.GetInt(TextSpeedKey, (int)Speed.Normal);
+        set => PlayerPrefs.SetInt(TextSpeedKey, (int)value);
+    }
+
+    /// <summary>ConversationManager.ScrollSpeed for the chosen text speed. It scales the time per letter, so slow is larger.</summary>
+    public static float ScrollSpeed => TextSpeed switch
+    {
+        Speed.Slow => 1.6f,
+        Speed.Fast => 0.55f,
+        _ => 1f,
+    };
+
+    public static bool FilmGrain
+    {
+        get => PlayerPrefs.GetInt(FilmGrainKey, 1) == 1;
+        set => PlayerPrefs.SetInt(FilmGrainKey, value ? 1 : 0);
+    }
+
+    /// <summary>Until the player picks, whatever the window already is, so boot never changes it uninvited.</summary>
+    public static bool Fullscreen
+    {
+        get => PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) == 1;
+        set
+        {
+            PlayerPrefs.SetInt(FullscreenKey, value ? 1 : 0);
+            Screen.fullScreen = value;
+        }
+    }
+}
