@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -18,7 +17,6 @@ public class CaseBoard : MonoBehaviour
     static readonly string[] CaseStarts = { "Tutorial", "Level_1" };   // the prologue's case, then the main case
     const KeyCode ToggleKey = KeyCode.Tab;
     const float FadeSeconds = 0.15f;
-    const float ToastSeconds = 2.5f;
     const string SolvedLine = "That's it. Time to tell the Supervisor.";
 
     static readonly Vector2 CorkSize = new Vector2(1600, 840);
@@ -66,9 +64,6 @@ public class CaseBoard : MonoBehaviour
     TextMeshProUGUI emptyText;
     TextMeshProUGUI statusText;
     TextMeshProUGUI footer;
-    CanvasGroup toast;
-    TextMeshProUGUI toastText;
-    Coroutine toastRoutine;
     Coroutine fadeRoutine;
     AudioSource audioSource;
     AudioClip clickSound;
@@ -104,9 +99,7 @@ public class CaseBoard : MonoBehaviour
         var theory = CaseTheory.Current;
         bool wasReady = Ready(theory);
         pinned.Add(new Evidence(key, title, picture, open));
-        instance.ShowToast(!wasReady && Ready(theory)
-            ? "New theory on the case board   (TAB)"
-            : $"Pinned to case board: <b>{title}</b>   (TAB)");
+        Toast.Show(title, picture, !wasReady && Ready(theory));
     }
 
     public static bool IsPinned(string key)
@@ -136,7 +129,6 @@ public class CaseBoard : MonoBehaviour
         clickSound = Resources.Load<AudioClip>("Audio/UIClick");
         solvedSound = Resources.Load<AudioClip>("Audio/InspectSparkle");
         BuildBoard();
-        BuildToast();
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -246,33 +238,6 @@ public class CaseBoard : MonoBehaviour
         rect.SetParent(parent, false);
         UIBuild.Place(rect, position, Vector2.zero);
         return rect;
-    }
-
-    void BuildToast()
-    {
-        var panel = UIBuild.Panel("Toast", transform, new Color(0.08f, 0.08f, 0.1f, 0.85f), raycast: false);
-        panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 1f);
-        panel.anchoredPosition = new Vector2(0, -40); // above the quest line
-        panel.sizeDelta = new Vector2(760, 56);
-        UIBuild.Border(panel, UIBuild.Paper, 2f);
-        toast = panel.gameObject.AddComponent<CanvasGroup>();
-        toast.alpha = 0f;
-        toastText = UIBuild.Text("Text", panel, "", 26, UIBuild.Paper, FontStyles.Normal);
-        UIBuild.Stretch(toastText.rectTransform);
-    }
-
-    void ShowToast(string message)
-    {
-        toastText.text = message;
-        if (toastRoutine != null) StopCoroutine(toastRoutine);
-        toastRoutine = StartCoroutine(ToastRoutine());
-    }
-
-    IEnumerator ToastRoutine()
-    {
-        yield return UITween.Fade(toast, 1f, 0.25f);
-        yield return UITween.Wait(ToastSeconds);
-        yield return UITween.Fade(toast, 0f, 0.6f);
     }
 
     void CardClicked(string key)
