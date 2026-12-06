@@ -7,7 +7,8 @@ using UnityEngine.SceneManagement;
 // chapter's name typed out under it. It stays for a moment, fades away and removes itself.
 public class ChapterCard : MonoBehaviour
 {
-    static (string scene, string chapter, string title)[] Chapters => new[]
+    /// <summary>Each level's chapter and title, in story order. The case board's heading reads them too.</summary>
+    public static (string scene, string chapter, string title)[] Chapters => new[]
     {
         ("Tutorial", "PROLOGUE", "The 99th Precinct"),
         ("Level_1", "CHAPTER 1", "The Crash"),

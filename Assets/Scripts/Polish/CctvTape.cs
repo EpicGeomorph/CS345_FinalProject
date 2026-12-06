@@ -22,6 +22,7 @@ public class CctvTape : MonoBehaviour
     public const string PlateStill = "PlateStill"; // the enhanced plate's key on the case board
     const string Plate = "4KL 792";                // the car's real plate
     const string Date = "NOV 14";
+    const string Source = "Main St. camera, " + Date;   // the tape's and the plate's detail on the case board
 
     // Layout, in canvas pixels (1920x1080, centre at 0,0).
     const float TileSize = 900f;
@@ -151,7 +152,7 @@ public class CctvTape : MonoBehaviour
     {
         enhanced.gameObject.SetActive(true);
         pauseNote.text = "PAUSED      SPACE  resume";
-        CaseBoard.Pin(PlateStill, "Plate " + Plate, car, null);
+        CaseBoard.Pin(PlateStill, "Plate " + Plate, car, Source, null);
     }
 
     /// <summary>Waits on the tape's own clock, so a pause holds the frame.</summary>
@@ -201,7 +202,7 @@ public class CctvTape : MonoBehaviour
         if (intro)
         {
             PlayerControl.Freeze(false);
-            CaseBoard.Pin(Title, Title, car, Replay);
+            CaseBoard.Pin(Title, Title, car, Source, Replay);
         }
         Destroy(gameObject);
     }
