@@ -21,8 +21,13 @@ public class ChapterCard : MonoBehaviour
     const float HoldSeconds = 2.2f;
     const float FadeSeconds = 1f;
 
+    static ChapterCard showing;
+
     string chapter;
     string title;
+
+    /// <summary>True from the level loading until its title has faded, so other UI can wait its turn.</summary>
+    public static bool IsShowing => showing != null;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
@@ -43,9 +48,9 @@ public class ChapterCard : MonoBehaviour
         foreach (var entry in Chapters)
         {
             if (entry.scene != scene.name) continue;
-            var card = new GameObject("ChapterCard").AddComponent<ChapterCard>(); // destroyed with the scene
-            card.chapter = entry.chapter;
-            card.title = entry.title;
+            showing = new GameObject("ChapterCard").AddComponent<ChapterCard>(); // destroyed with the scene
+            showing.chapter = entry.chapter;
+            showing.title = entry.title;
             return;
         }
     }

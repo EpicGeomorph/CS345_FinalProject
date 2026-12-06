@@ -13,11 +13,21 @@ public class DialogueTypeSound : MonoBehaviour
     const float TickSeconds = 0.03f;
     const int NoiseSeed = 345;
 
-    static AudioClip tickClip;
+    static AudioClip tick;
 
     AudioSource source;
     int lastVisible;
     int lettersSinceTick;
+
+    /// <summary>The tick, made once and shared with the other text that types itself out (QuestHud).</summary>
+    public static AudioClip Tick
+    {
+        get
+        {
+            if (tick == null) tick = MakeTick();
+            return tick;
+        }
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
@@ -38,7 +48,6 @@ public class DialogueTypeSound : MonoBehaviour
 
     void Start()
     {
-        if (tickClip == null) tickClip = MakeTick();
         source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
         source.spatialBlend = 0f;
@@ -59,7 +68,7 @@ public class DialogueTypeSound : MonoBehaviour
             {
                 lettersSinceTick = 0;
                 source.pitch = Random.Range(0.9f, 1.15f);
-                source.PlayOneShot(tickClip);
+                source.PlayOneShot(Tick);
             }
         }
         lastVisible = visible;
