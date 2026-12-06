@@ -204,17 +204,15 @@ public class QuestHud : MonoBehaviour
         });
     }
 
-    /// <summary>Swaps the label for the NEW LEAD chip, holds it, then crossfades back.</summary>
+    /// <summary>Swaps the label for the NEW LEAD chip, holds it, then fades back. The chip leaves before the label
+    /// returns: the two words overlap, and fading them across each other reads as one garbled word.</summary>
     IEnumerator ShowChip()
     {
         chip.alpha = 1f;
         label.alpha = 0f;
         yield return UITween.Wait(ChipHoldSeconds);
-        yield return UITween.Run(ChipFadeSeconds, UITween.EaseInOutCubic, k =>
-        {
-            chip.alpha = 1f - k;
-            label.alpha = k;
-        });
+        yield return UITween.Fade(chip, 0f, ChipFadeSeconds / 2f);
+        yield return UITween.Run(ChipFadeSeconds / 2f, UITween.EaseInOutCubic, k => label.alpha = k);
     }
 
     IEnumerator TypeIn()

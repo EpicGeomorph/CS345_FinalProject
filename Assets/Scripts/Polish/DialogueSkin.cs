@@ -211,7 +211,7 @@ public class DialogueSkin : MonoBehaviour
         name.color = UIBuild.AgedPaper;
         name.alignment = TextAlignmentOptions.MidlineLeft;
         name.textWrappingMode = TextWrappingModes.NoWrap;
-        name.overflowMode = TextOverflowModes.Ellipsis;
+        name.overflowMode = TextOverflowModes.Overflow;    // Oswald's line is taller than the row; Ellipsis would drop the whole name
         var nameRect = name.rectTransform;
         nameRect.anchorMin = nameRect.anchorMax = nameRect.pivot = new Vector2(0f, 1f);
 

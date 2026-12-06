@@ -150,7 +150,7 @@ public class InventoryHud : MonoBehaviour
         const float MountAlpha = 0.9f;
         const float BarWidth = 4f;
         const float DotSize = 14f;
-        static readonly Vector2 LabelSize = new Vector2(120, 18);
+        static readonly Vector2 LabelSize = new Vector2(136, 28);   // tall enough for Oswald's line, or TMP lays out nothing
         const float HoverScale = 1.06f;
         const float HoverSeconds = 0.1f;
         const float DropHeight = 40f;
@@ -206,7 +206,7 @@ public class InventoryHud : MonoBehaviour
             dotRect.sizeDelta = Vector2.one * DotSize;
             dot = dotRect.gameObject;
 
-            label = UIBuild.Text("Label", transform, inspectable.title, UIBuild.Fonts.Label, 14f, UIBuild.Graphite, 4f,
+            label = UIBuild.Text("Label", transform, inspectable.title, UIBuild.Fonts.Label, 18f, UIBuild.Graphite, 4f,
                 FontStyles.UpperCase);
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Ellipsis;

@@ -471,7 +471,7 @@ public class InspectUI : MonoBehaviour
         titleText.color = UIBuild.Paper;
         titleText.alignment = TextAlignmentOptions.Center;
         titleText.textWrappingMode = TextWrappingModes.NoWrap;
-        titleText.overflowMode = TextOverflowModes.Ellipsis;
+        titleText.overflowMode = TextOverflowModes.Overflow;   // Oswald's line is taller than the row; Ellipsis would drop the whole title
         UIBuild.Place(titleText.rectTransform, TitlePosition, TitleSize);
         UIBuild.Place(UIBuild.Panel("Rule", window, UIBuild.Oxblood, raycast: false), RulePosition, RuleSize);
 

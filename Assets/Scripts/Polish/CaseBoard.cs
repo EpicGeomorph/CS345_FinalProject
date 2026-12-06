@@ -46,14 +46,15 @@ public class CaseBoard : MonoBehaviour
     const float UnderlineY = 8f;
     const float UnderlineHeight = 3f;
 
-    // The theory card; positions on it are from its centre.
-    static readonly Vector2 TheoryCentre = new Vector2(0, 250);
-    static readonly Vector2 TheorySize = new Vector2(1480, 290);
+    // The theory card; positions on it are from its centre. Its top edge (+378) stays under the chapter line and its
+    // bottom (+98) above the cards' grid.
+    static readonly Vector2 TheoryCentre = new Vector2(0, 238);
+    static readonly Vector2 TheorySize = new Vector2(1480, 280);
     const float TheoryShadow = 14f;
     const float ShadowAlpha = 0.5f;
     const float TextLeft = -700f;           // the THEORY label and the claims
     const float TitleLeft = -560f;
-    const float TitleY = 110f;
+    const float TitleY = 100f;
     const float ClaimTop = 16f;
     const float ClaimSpacing = 56f;
     const float ClaimGap = 24f;             // between a claim and its slot
@@ -69,7 +70,7 @@ public class CaseBoard : MonoBehaviour
     static readonly Color SlotColor = new Color(0f, 0f, 0f, 0.06f);
 
     // On the paper, clear of the slots and the card's top edge even when turned.
-    static readonly Vector2 StampCentre = new Vector2(580, 96);
+    static readonly Vector2 StampCentre = new Vector2(580, 92);
     static readonly Vector2 StampSize = new Vector2(260, 64);
     const float StampTilt = -7f;
     const float StampBorder = 4f;
@@ -112,9 +113,11 @@ public class CaseBoard : MonoBehaviour
     static readonly float[] CardTilt = { -4f, 3f, -2f, 5f, -3f, 2f, 4f, -5f };
     static readonly Color PortraitTint = new Color(0.86f, 0.86f, 0.86f);   // people are grey; clue art keeps its colour
 
-    // The cards fit inside x +-760, y +90 to -336.
+    // The cards fit inside x +-760, y +90 to -336. A chapter with no theory has no theory card above them,
+    // so its cards may rise to just under the heading.
     const float GridWidth = 1520f;
     const float GridTop = 90f;
+    const float OpenGridTop = 360f;
     const float GridBottom = -336f;
     static readonly Vector2 CellSize = new Vector2(200, 213);   // two rows of full-size cards fill the height
     const float ScaleStep = 0.01f;
@@ -539,14 +542,15 @@ public class CaseBoard : MonoBehaviour
         return chapter;
     }
 
-    /// <summary>The largest card scale, up to 1, at which the rows fit the grid's height, and the columns at that scale.</summary>
-    static (float scale, int columns) GridFit(int count)
+    /// <summary>The largest card scale, up to 1, at which the rows fit between top and the grid's bottom, and the
+    /// columns at that scale.</summary>
+    static (float scale, int columns) GridFit(int count, float top)
     {
         for (float scale = 1f; ; scale -= ScaleStep)
         {
             int columns = Mathf.FloorToInt(GridWidth / (CellSize.x * scale));
             int rows = Mathf.CeilToInt((float)count / columns);
-            if (rows * CellSize.y * scale <= GridTop - GridBottom) return (scale, columns);
+            if (rows * CellSize.y * scale <= top - GridBottom) return (scale, columns);
         }
     }
 
@@ -578,10 +582,11 @@ public class CaseBoard : MonoBehaviour
         Hovered(null);
 
         var cardPins = new Dictionary<string, Vector2>();
-        var (scale, columns) = GridFit(shown.Count);
+        float top = theory == null ? OpenGridTop : GridTop;
+        var (scale, columns) = GridFit(shown.Count, top);
         int rows = Mathf.CeilToInt((float)shown.Count / columns);
         var cell = CellSize * scale;
-        float middle = (GridTop + GridBottom) / 2f;
+        float middle = (top + GridBottom) / 2f;
         for (int i = 0; i < shown.Count; i++)
         {
             int row = i / columns;
