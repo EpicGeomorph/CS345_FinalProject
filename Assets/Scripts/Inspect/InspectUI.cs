@@ -54,6 +54,9 @@ public class InspectUI : MonoBehaviour
     // Every hotspot that has been clicked at least once (used for the discover sound).
     private readonly HashSet<string> discoveredHotspots = new HashSet<string>();
 
+    // Every item opened at least once, so the inventory can stop marking it as new.
+    private readonly HashSet<string> openedItems = new HashSet<string>();
+
     public bool IsOpen => popup != null && popup.activeSelf;
 
     void Awake()
@@ -114,6 +117,7 @@ public class InspectUI : MonoBehaviour
         ClearView();
         HideDetail();
         currentItem = item;
+        openedItems.Add(item.ItemKey);
 
         titleText.text = item.title;
         descriptionText.text = item.description;
@@ -242,6 +246,10 @@ public class InspectUI : MonoBehaviour
     /// <summary>Lets other scripts check whether a hotspot was already found,
     /// e.g. InspectUI.Instance.WasUsed("Level1_Wallet/Hotspot_Photo").</summary>
     public bool WasUsed(string key) => usedHotspots.Contains(key);
+
+    /// <summary>Lets other scripts check whether an item was opened here yet,
+    /// e.g. InspectUI.Instance.WasOpened("Level1_Wallet").</summary>
+    public bool WasOpened(string itemKey) => openedItems.Contains(itemKey);
 
     private void CallLevelHandler(string methodName, string argument)
     {

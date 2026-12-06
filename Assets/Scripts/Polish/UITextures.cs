@@ -16,7 +16,7 @@ public static class UITextures
     static readonly Color Clear = new Color(1f, 1f, 1f, 0f);   // white, so filtering never greys a white edge
 
     static Sprite inkCard, row, shadow, paperGrain, felt, speckle, vignette, verticalFade, horizontalFade;
-    static Sprite irisHole, cone, pin, bracket, keyCap, tick, triangle;
+    static Sprite irisHole, cone, pin, bracket, keyCap, tick, triangle, dot;
 
     /// <summary>The ink panel with a 1950s title-card double rule, colours baked in. 9-slice, border 24.</summary>
     public static Sprite InkCard => Get(ref inkCard, () =>
@@ -167,6 +167,10 @@ public static class UITextures
             return new Color(1f, 1f, 1f, Mathf.Clamp01(inside + 0.5f));
         });
     });
+
+    /// <summary>A round dot, for marking something the player has not looked at yet.</summary>
+    public static Sprite Dot => Get(ref dot, () => Build(32, 32, Vector4.zero, TextureWrapMode.Clamp, (x, y) =>
+        new Color(1f, 1f, 1f, Mathf.Clamp01(15.5f - Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(16f, 16f))))));
 
     static Sprite Get(ref Sprite cache, Func<Sprite> build)
     {
