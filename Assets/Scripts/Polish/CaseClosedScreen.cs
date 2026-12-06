@@ -36,7 +36,7 @@ public class CaseClosedScreen : MonoBehaviour
 
     static readonly FrontPage Convicted = new FrontPage(
         "LOMBARDI CONVICTED IN JOURNALIST'S MURDER",
-        "Mechanic's confession seals the case against the crime boss.",
+        "The mechanic who cut the brakes goes to prison. His confession seals the case against the crime boss.",
         "THE LOMBARDI FILES",
         "by Leonardo Divil",
         "Printed as he left it. For two years this reporter followed the Lombardi family's money from the docks " +

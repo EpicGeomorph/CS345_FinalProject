@@ -13,6 +13,7 @@ public class Level3_Handler : MonoBehaviour
     public GameObject boss_search_chat;
     public GameObject boss_final_chat;
     public GameObject private_files;
+    public GameObject real_plate;       // the plate Lombardi's men unscrewed from the wreck, hidden on the table
     public GameObject boss_defeat_chat;
     public GameObject finish_level_chat;
 
@@ -79,6 +80,12 @@ public class Level3_Handler : MonoBehaviour
     {
         Instantiate(private_files, private_files.transform.position, Quaternion.identity, inventory.transform);
         Destroy(cabinet_chat);
+    }
+
+    public void TakePlate()
+    {
+        Instantiate(real_plate, real_plate.transform.position, Quaternion.identity, inventory.transform);
+        Destroy(table_chat);
     }
 
     public void Confrontation()

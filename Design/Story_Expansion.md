@@ -13,8 +13,11 @@ Names marked *(placeholder)* still need a final decision (see [Open items](#open
 Leonardo Divil, a journalist for *The Dirt Digger*, was about to publish a story on the Lombardi crime family.
 Lombardi's men went looking for a mechanic to cut his brake line. They tried **Sal** *(placeholder)* first, but
 Sal wanted too much money, so they went to **Joe**, who needed cash for his sick mother. Joe cut the line while
-the car was in for a "fan belt". After the crash, before the police arrived, someone swapped the wreck's plate
-for a fake one to hide where the car had been. The detective has to see through the fake plate, find the shop
+the car was in for a "fan belt". After the crash, before the police arrived, Lombardi's men took Leonardo's bloody
+briefcase from the wreck and swapped its plate for a fake one, so the car couldn't be traced to the garage. In
+Level 1 the car's inside shows where the briefcase sat and the plate's screws are new; in Level 3 the real plate,
+`4KL 792`, is hidden on a table in the factory and the briefcase's files are in the cabinet. Whoever the player
+accused is arrested after the Level 2 report. The detective has to see through the fake plate, find the shop
 that worked on the car, follow the money to Lombardi, and send the right people to jail.
 
 ## 2. Level order

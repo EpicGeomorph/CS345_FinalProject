@@ -57,7 +57,8 @@ public static class CaseTheory
             new Claim("The money leads to one address.", "Level2_Address", "I need somewhere to look for them.")),
         new Theory("Level_3", "Lombardi had him killed.",
             new Claim("Leonardo was about to expose the family.", "PrivateFiles", "His name is on papers somewhere in this factory."),
-            new Claim("Lombardi paid a mechanic to cut the brakes.", Testimony.JoeConfession, "The mechanic told me who was paying.", Testimony.SalStatement)),
+            new Claim("Lombardi paid a mechanic to cut the brakes.", Testimony.JoeConfession, "The mechanic told me who was paying.", Testimony.SalStatement),
+            new Claim("His men cleaned up the wreck before we got there.", "Level3_RealPlate", "Something from that car ended up in this factory.")),
     };
 
     static UnityAction report;
