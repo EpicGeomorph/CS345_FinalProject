@@ -142,9 +142,18 @@ public static class UIBuild
     /// </summary>
     public static TextMeshProUGUI Typed(string name, Transform parent, string value, float size, Color color, bool bold)
     {
+        var text = Text(name, parent, value, Fonts.Reading, size, color);
+        Typeset(text, size, bold);
+        return text;
+    }
+
+    /// <summary>Gives existing text the typed-document style, with the same font choice and sizing as Typed.</summary>
+    public static void Typeset(TextMeshProUGUI text, float size, bool bold)
+    {
         var typewriter = Fonts.Typewriter(bold);
-        if (typewriter != null) return Text(name, parent, value, typewriter, size - 2f, color);
-        return Text(name, parent, value, Fonts.Reading, size, color, 0f, bold ? FontStyles.Bold : FontStyles.Normal);
+        text.font = typewriter != null ? typewriter : Fonts.Reading;
+        text.fontSize = typewriter != null ? size - 2f : size;
+        text.fontStyle = typewriter == null && bold ? FontStyles.Bold : FontStyles.Normal;
     }
 
     /// <summary>A keyboard key as a small filled chip with its name on it, such as "TAB" or "ESC".</summary>

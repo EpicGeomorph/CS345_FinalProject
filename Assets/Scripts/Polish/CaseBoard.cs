@@ -111,6 +111,9 @@ public class CaseBoard : MonoBehaviour
         return false;
     }
 
+    /// <summary>The evidence's place in the order it was pinned, counting from 1, or 0 if it is not on the board.</summary>
+    public static int ExhibitNumber(string key) => pinned.FindIndex(evidence => evidence.key == key) + 1;
+
     /// <summary>True once every clue the theory needs is on the board, so showing its claims gives nothing away.</summary>
     static bool Ready(CaseTheory.Theory theory)
     {

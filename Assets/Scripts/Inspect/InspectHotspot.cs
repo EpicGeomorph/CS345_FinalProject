@@ -40,6 +40,9 @@ public class InspectHotspot : MonoBehaviour
     private InspectUI owner;
     private string key;
 
+    /// <summary>True once the player has clicked this spot, here or on an earlier visit if it only works once.</summary>
+    public bool Found { get; private set; }
+
     /// <summary>Called by InspectUI when the view is opened.</summary>
     public void Bind(InspectUI ui, string hotspotKey, bool alreadyUsed)
     {
@@ -47,7 +50,6 @@ public class InspectHotspot : MonoBehaviour
         key = hotspotKey;
 
         button = GetComponent<Button>();
-        if (GetComponent<HotspotGlow>() == null) gameObject.AddComponent<HotspotGlow>();
         button.onClick.RemoveListener(OnClick);
         button.onClick.AddListener(OnClick);
 
@@ -55,16 +57,21 @@ public class InspectHotspot : MonoBehaviour
         {
             SetUsed();
         }
+
+        // Added last, so the glow starts out knowing whether this spot was already found.
+        if (GetComponent<HotspotGlow>() == null) gameObject.AddComponent<HotspotGlow>();
     }
 
     public void SetUsed()
     {
         if (button == null) button = GetComponent<Button>();
         button.interactable = false;
+        Found = true;
     }
 
     private void OnClick()
     {
+        Found = true; // before InspectUI hears of it, so its found count includes this spot
         if (owner != null)
         {
             owner.HotspotClicked(this, key);

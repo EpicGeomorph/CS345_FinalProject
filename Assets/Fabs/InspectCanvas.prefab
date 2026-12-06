@@ -1134,14 +1134,18 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::InspectUI
   popup: {fileID: 4601067530072144414}
+  window: {fileID: 939296331776639431}
   titleText: {fileID: 7687672781243526035}
   descriptionText: {fileID: 4308692071910459831}
+  footerText: {fileID: 1745480238092400378}
   viewArea: {fileID: 4177347779334969811}
   fallbackImage: {fileID: 2532567177146328127}
   closeButton: {fileID: 6384751017964058450}
   backgroundButton: {fileID: 3254676790583869000}
   detailPopup: {fileID: 1605343284910739317}
+  detailFrame: {fileID: 3444110098031031107}
   detailImage: {fileID: 7858407847960715266}
+  detailHintText: {fileID: 8938517953127623873}
   detailCloseButton: {fileID: 239798318981728753}
   closeWithEscape: 1
   closeOnBackgroundClick: 1
