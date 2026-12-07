@@ -39,6 +39,27 @@ public class CctvTape : MonoBehaviour
     const float DriveSeconds = 3.2f;
     const float GrainAlpha = 0.14f, StaticAlpha = 0.85f;
     const float StartClock = 2 * 3600 + 13 * 60 + 38;                  // 02:13:38 AM, the night of the crash
+    const float BlinkSeconds = 1f;                                      // REC shows this long, then hides as long
+    const float CloseFlashAlpha = 0.3f;
+    const float CloseFlashSeconds = 0.12f;
+
+    // The HUD, after Design/UI_Spec.md 4.13: Oswald like a camera's caption, with key hints as keycaps.
+    const int SortingOrder = 85;                                        // over the case board and the toast, under the ending (90) and the scene fade (100)
+    const float HudFontSize = 28f;
+    const float HudSpacing = 8f;
+    const float HudAlpha = 0.9f;
+    static readonly Vector2 HudSize = new Vector2(700f, 50f);
+    const float HudX = 560f, HudY = 480f;
+    const float RecDotSize = 20f;
+    const float RecDotGap = 12f;
+    const float HintFontSize = 20f;
+    const float HintSpacing = 8f;
+    static readonly Vector2 HintBox = new Vector2(240f, 32f);
+    static readonly Vector2 KeySize = new Vector2(56f, 32f);
+    static readonly Vector2 WideKeySize = new Vector2(80f, 32f);
+    const float KeyFontSize = 18f;
+    const float KeyGap = 10f;                                           // from a keycap to its word
+    const float HintGap = 36f;                                          // between one hint and the next
 
     static Sprite road, lamp, car, wreck;
     static Texture2D scanlineTexture, grainTexture;
@@ -58,7 +79,7 @@ public class CctvTape : MonoBehaviour
     Image flash;
     RawImage grain;
     RectTransform enhanced;
-    TextMeshProUGUI rec;
+    GameObject rec;
     TextMeshProUGUI timestamp;
     TextMeshProUGUI pauseNote;
 
@@ -122,7 +143,7 @@ public class CctvTape : MonoBehaviour
             shownSecond = (int)clock;
             timestamp.text = Date + "   " + System.TimeSpan.FromSeconds(StartClock + shownSecond).ToString(@"hh\:mm\:ss") + " AM";
         }
-        rec.enabled = !paused && Mathf.Repeat(clock, 1f) < 0.6f;
+        rec.SetActive(!paused && Mathf.Repeat(clock, 2f * BlinkSeconds) < BlinkSeconds);
         grain.uvRect = new Rect(Random.value, Random.value, grain.uvRect.width, grain.uvRect.height); // the grain crawls
         if (closing) return;
         if (Input.GetKeyDown(KeyCode.Escape))
@@ -144,14 +165,14 @@ public class CctvTape : MonoBehaviour
     {
         paused = value;
         pauseNote.enabled = paused;
-        pauseNote.text = readable ? "PAUSED      E  enhance" : "PAUSED      too dark to read the plate";
+        pauseNote.text = readable ? "PAUSED      E  ENHANCE" : "PAUSED      TOO DARK TO READ THE PLATE";
         enhanced.gameObject.SetActive(false);
     }
 
     void Enhance()
     {
         enhanced.gameObject.SetActive(true);
-        pauseNote.text = "PAUSED      SPACE  resume";
+        pauseNote.text = "PAUSED      SPACE  RESUME";
         CaseBoard.Pin(PlateStill, "Plate " + Plate, car, Source, null);
     }
 
@@ -198,6 +219,8 @@ public class CctvTape : MonoBehaviour
     IEnumerator Close()
     {
         closing = true;
+        enhanced.gameObject.SetActive(false);   // its 80% black sits over the feed and would swallow the flash
+        yield return UITween.Run(CloseFlashSeconds, t => t, k => flash.color = UIBuild.WithAlpha(UIBuild.Paper, CloseFlashAlpha * (1f - k)));
         yield return UITween.Fade(group, 0f, 0.4f);
         if (intro)
         {
@@ -216,7 +239,7 @@ public class CctvTape : MonoBehaviour
 
     void Build()
     {
-        UIBuild.OverlayCanvas(gameObject, 900, clickable: false); // over all the game's UI, under the scene fade
+        UIBuild.OverlayCanvas(gameObject, SortingOrder, clickable: false);
         group = gameObject.AddComponent<CanvasGroup>();
         UIBuild.Stretch(UIBuild.Panel("Black", transform, Color.black, raycast: false));
 
@@ -247,12 +270,51 @@ public class CctvTape : MonoBehaviour
         grain = Overlay("Grain", grainTexture, new Rect(0f, 0f, 1920f / 256f, 1080f / 256f));
         grain.color = new Color(1f, 1f, 1f, GrainAlpha);
 
-        Label("Camera", "CAM 04   MAIN ST", new Vector2(-560f, 480f), TextAlignmentOptions.Left, UIBuild.Paper);
-        rec = Label("Rec", "● REC", new Vector2(560f, 480f), TextAlignmentOptions.Right, new Color(1f, 0.25f, 0.2f));
-        timestamp = Label("Time", "", new Vector2(-560f, -480f), TextAlignmentOptions.Left, UIBuild.Paper);
-        Label("Keys", intro ? "ESC  skip" : "SPACE  pause      ESC  close", new Vector2(560f, -480f), TextAlignmentOptions.Right, new Color(1f, 1f, 1f, 0.5f));
-        pauseNote = Label("Paused", "", new Vector2(0f, 400f), TextAlignmentOptions.Center, UIBuild.Paper);
+        Label("Camera", "CAM 04   MAIN ST", new Vector2(-HudX, HudY), TextAlignmentOptions.Left);
+        rec = BuildRec();
+        timestamp = Label("Time", "", new Vector2(-HudX, -HudY), TextAlignmentOptions.Left);
+        if (intro) Hints(("ESC", "SKIP"));
+        else Hints(("SPACE", "PAUSE"), ("ESC", "CLOSE"));
+        pauseNote = Label("Paused", "", new Vector2(0f, 400f), TextAlignmentOptions.Center);
         pauseNote.enabled = false;
+    }
+
+    /// <summary>REC in the top-right corner behind an oxblood dot, the one red thing on the HUD; it blinks while the tape runs.</summary>
+    GameObject BuildRec()
+    {
+        var label = Label("Rec", "REC", new Vector2(HudX, HudY), TextAlignmentOptions.Right);
+        var dot = UIBuild.Panel("Dot", label.rectTransform, UIBuild.Oxblood, raycast: false);
+        dot.GetComponent<Image>().sprite = UITextures.Dot;
+        dot.anchorMin = dot.anchorMax = dot.pivot = new Vector2(1f, 0.5f);
+        dot.anchoredPosition = new Vector2(-(label.preferredWidth + RecDotGap), 0f);
+        dot.sizeDelta = Vector2.one * RecDotSize;
+        return label.gameObject;
+    }
+
+    /// <summary>The key hints along the bottom-right, each a keycap and its word, laid out from the right edge leftwards.</summary>
+    void Hints(params (string key, string word)[] hints)
+    {
+        float right = HudX + HudSize.x / 2f;
+        for (int i = hints.Length - 1; i >= 0; i--)
+        {
+            var word = UIBuild.Text(hints[i].word, transform, hints[i].word, UIBuild.Fonts.Label, HintFontSize, UIBuild.Graphite, HintSpacing);
+            word.alignment = TextAlignmentOptions.Right;
+            word.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceRightEdge(word.rectTransform, right, HintBox);
+            right -= word.preferredWidth + KeyGap;
+
+            var keySize = hints[i].key.Length > 3 ? WideKeySize : KeySize;
+            var key = UIBuild.KeyChip(hints[i].key, transform, keySize, KeyFontSize, UIBuild.Soot, UIBuild.Paper);
+            UIBuild.Border(key, UIBuild.Graphite, 1f);   // Soot alone barely shows on the dark footage
+            PlaceRightEdge(key, right, keySize);
+            right -= keySize.x + HintGap;
+        }
+    }
+
+    static void PlaceRightEdge(RectTransform rect, float right, Vector2 size)
+    {
+        UIBuild.Place(rect, new Vector2(right, -HudY), size);
+        rect.pivot = new Vector2(1f, 0.5f);
     }
 
     /// <summary>The enhanced frame: the car's rear plate blown up, hidden until E is pressed on a paused frame.</summary>
@@ -292,11 +354,12 @@ public class CctvTape : MonoBehaviour
         return image;
     }
 
-    TextMeshProUGUI Label(string name, string value, Vector2 position, TextAlignmentOptions alignment, Color color)
+    TextMeshProUGUI Label(string name, string value, Vector2 position, TextAlignmentOptions alignment)
     {
-        var text = UIBuild.Text(name, transform, value, 34, color, FontStyles.Bold);
-        UIBuild.Place(text.rectTransform, position, new Vector2(700f, 50f));
+        var text = UIBuild.Text(name, transform, value, UIBuild.Fonts.Label, HudFontSize, UIBuild.WithAlpha(UIBuild.Paper, HudAlpha), HudSpacing);
+        UIBuild.Place(text.rectTransform, position, HudSize);
         text.alignment = alignment;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         return text;
     }
 

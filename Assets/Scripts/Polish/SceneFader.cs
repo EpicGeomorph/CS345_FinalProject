@@ -12,7 +12,7 @@ using UnityEngine.UI;
 // The scene the game starts in fades in from black.
 public class SceneFader : MonoBehaviour
 {
-    const int SortingOrder = 5000;          // over the ending (1000), whose buttons load scenes through this, and the CCTV tape (900); drops to the spec's 100 once step 12 lowers them
+    const int SortingOrder = 100;           // over everything, the ending (90) and the CCTV tape (85) included
 
     public const float FadeOutSeconds = 0.5f;
     const float FadeInSeconds = 0.7f;
