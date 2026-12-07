@@ -5,8 +5,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Security-camera footage of the crash. It plays as Chapter 1 opens, then is pinned to the case board,
-// where clicking it plays the tape again. The footage is rebuilt from the level's own sprites (road,
+// where clicking it plays the tape again. The footage is rebuilt from the game's own sprites (road,
 // street lamp, the car, the wrecked lamp post) behind a grainy CCTV overlay, so no video file is needed.
+// Every chapter's street has the road and the lamp; the car and the wreck come from Resources, so the tape
+// also plays in a chapter started from the main menu, where Chapter 1's street was never loaded.
 // The headlight glare hides the car's damage until the impact, and its tail lights stay dim the whole
 // way: the driver never braked.
 // On a replay, Space pauses the tape. Paused while the wreck sits under the lamp, E enhances the frame to
@@ -16,7 +18,9 @@ public class CctvTape : MonoBehaviour
     const string IntroScene = "Level_1";
     const string RoadSprite = "RoadStraight_0";
     const string LampSprite = "StreetLamp_0";
+    const string CarSheet = "Sprites/CrashedCar";          // in Resources
     const string CarSprite = "CrashedCar_0";
+    const string WreckSheet = "Sprites/WreckedLampPost";   // in Resources
     const string WreckSprite = "WreckedLampPost_0";
     public const string Title = "CCTV Tape";      // also the tape's key on the case board
     public const string PlateStill = "PlateStill"; // the enhanced plate's key on the case board
@@ -87,10 +91,20 @@ public class CctvTape : MonoBehaviour
 
     public static bool IsPlaying => playing != null;
 
+    static Sprite Car => car != null ? car : car = FromSheet(CarSheet, CarSprite);
+
+    static Sprite Wreck => wreck != null ? wreck : wreck = FromSheet(WreckSheet, WreckSprite);
+
     float Step => paused ? 0f : Time.unscaledDeltaTime;   // the tape's own clock, which stops while paused
 
     /// <summary>Plays the tape again (the case board's CCTV card calls this).</summary>
     public static void Replay() => Play(false);
+
+    /// <summary>Pins the tape to the case board, where its PLAY button plays it again. Chapter: as for CaseBoard.Pin.</summary>
+    public static void PinTape(string chapter = null) => CaseBoard.Pin(Title, Title, Car, Source, Replay, chapter);
+
+    /// <summary>Pins the enhanced plate to the case board. Chapter: as for CaseBoard.Pin.</summary>
+    public static void PinPlate(string chapter = null) => CaseBoard.Pin(PlateStill, "Plate " + Plate, Car, Source, null, chapter);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
@@ -102,7 +116,7 @@ public class CctvTape : MonoBehaviour
 
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode != LoadSceneMode.Single || scene.name != IntroScene) return;
+        if (mode != LoadSceneMode.Single) return;
         foreach (var renderer in FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
         {
             if (renderer.sprite == null) continue;
@@ -110,11 +124,18 @@ public class CctvTape : MonoBehaviour
             {
                 case RoadSprite: road = renderer.sprite; break;
                 case LampSprite: lamp = renderer.sprite; break;
-                case CarSprite: car = renderer.sprite; break;
-                case WreckSprite: wreck = renderer.sprite; break;
             }
         }
-        Play(true);
+        if (scene.name == IntroScene) Play(true);
+    }
+
+    static Sprite FromSheet(string sheet, string spriteName)
+    {
+        foreach (var sprite in Resources.LoadAll<Sprite>(sheet))
+        {
+            if (sprite.name == spriteName) return sprite;
+        }
+        throw new MissingReferenceException($"No sprite '{spriteName}' in Resources/{sheet}.");
     }
 
     static void Play(bool intro)
@@ -175,7 +196,7 @@ public class CctvTape : MonoBehaviour
     {
         enhanced.gameObject.SetActive(true);
         pauseNote.text = "PAUSED      SPACE  RESUME";
-        CaseBoard.Pin(PlateStill, "Plate " + Plate, car, Source, null);
+        PinPlate();
     }
 
     /// <summary>Waits on the tape's own clock, so a pause holds the frame.</summary>
@@ -188,7 +209,7 @@ public class CctvTape : MonoBehaviour
     {
         yield return Static(0.4f);                 // the tape starts
         yield return Wait(1f);                     // the empty street
-        float carWidth = Width(car, CarHeight);
+        float carWidth = Width(Car, CarHeight);
         float impactX = LampX - carWidth * 0.45f;
         for (float t = 0f; t < DriveSeconds; t += Step)
         {
@@ -201,9 +222,9 @@ public class CctvTape : MonoBehaviour
         carRect.anchoredPosition = new Vector2(impactX, LaneY);
         carRect.localRotation = Quaternion.Euler(0, 0, ImpactTilt);
         headlights.enabled = false;
-        lampImage.sprite = wreck;
+        lampImage.sprite = Wreck;
         lampImage.rectTransform.pivot = WreckPivot;
-        lampImage.rectTransform.sizeDelta = new Vector2(Width(wreck, LampHeight), LampHeight);
+        lampImage.rectTransform.sizeDelta = new Vector2(Width(Wreck, LampHeight), LampHeight);
         readable = true;                           // the wreck sits under the lamp, headlights out
         for (float t = 0f; t < 1f; t += Step / 0.35f)
         {
@@ -227,7 +248,7 @@ public class CctvTape : MonoBehaviour
         if (intro)
         {
             PlayerControl.Freeze(false);
-            CaseBoard.Pin(Title, Title, car, Source, Replay);
+            PinTape();
         }
         Destroy(gameObject);
     }
@@ -255,8 +276,8 @@ public class CctvTape : MonoBehaviour
         }
         lampImage = Picture("Lamp", feed, lamp, new Vector2(LampX, CurbY), new Vector2(Width(lamp, LampHeight), LampHeight), new Vector2(0.5f, 0f));
 
-        var carSize = new Vector2(Width(car, CarHeight), CarHeight);
-        carRect = Picture("Car", feed, car, new Vector2(CarStartX, LaneY), carSize, new Vector2(0.5f, 0.5f)).rectTransform;
+        var carSize = new Vector2(Width(Car, CarHeight), CarHeight);
+        carRect = Picture("Car", feed, Car, new Vector2(CarStartX, LaneY), carSize, new Vector2(0.5f, 0.5f)).rectTransform;
         Picture("TailLight", carRect, RuntimeSprites.Glow, new Vector2(-carSize.x * 0.45f, -carSize.y * 0.09f), Vector2.one * 50f, new Vector2(0.5f, 0.5f))
             .color = new Color(1f, 0.2f, 0.15f, 0.35f);   // dim: the brakes were never touched
         Picture("Plate", carRect, null, new Vector2(-carSize.x * 0.46f, -carSize.y * 0.14f), new Vector2(22f, 11f), new Vector2(0.5f, 0.5f)); // too small to read

@@ -11,6 +11,7 @@ using UnityEngine.UI;
 // (Design/UI_Spec.md, 4.7). Evidence is pinned when its item lands in the inventory (InspectableItem calls Pin),
 // when the CCTV tape has played, and when someone talks (Testimony). It stays pinned until a new case starts.
 // A level played a second time (Reopen the Case) starts from the board as it was when that level first opened.
+// A chapter started from the main menu opens with what the earlier chapters would have pinned (MainCase).
 // Two tabs show either this chapter's evidence (plus every statement and anything that plays back) or the whole case.
 // Once every clue the chapter's theory (CaseTheory) needs is pinned, the theory appears across the top, so
 // its claims never give the answers away early. Click a card to put it on the next open claim, click a
@@ -210,24 +211,25 @@ public class CaseBoard : MonoBehaviour
         if (instance != null && !instance.open) instance.SetOpen(true);
     }
 
-    /// <summary>Pins an inventory item to the board (once) and shows a short "pinned" note.</summary>
-    public static void Pin(InspectableItem item)
+    /// <summary>Pins an inventory item to the board (once). Chapter: as for the other Pin.</summary>
+    public static void Pin(InspectableItem item, string chapter = null)
     {
         // The close-up picture if the item has one, otherwise its inventory icon.
         var button = item.GetComponentInChildren<Button>();
         Sprite picture = item.inspectSprite != null ? item.inspectSprite : button != null ? button.image.sprite : null;
-        Pin(item.ItemKey, item.title, picture, item.description, null);
+        Pin(item.ItemKey, item.title, picture, item.description, null, chapter);
     }
 
-    /// <summary>Pins evidence to the board (once) and, if announced, shows a short "pinned" note. Detail shows while
-    /// the card is hovered. Open, if given, gets a PLAY button on the card.</summary>
-    public static void Pin(string key, string title, Sprite picture, string detail, UnityAction open, bool announce = true)
+    /// <summary>Pins evidence to the board (once). Detail shows while the card is hovered. Open, if given, gets a
+    /// PLAY button on the card. Chapter: null for evidence found just now in this scene, which shows a short
+    /// "pinned" note; otherwise the scene of the earlier chapter it comes from (MainCase), and it goes up quietly.</summary>
+    public static void Pin(string key, string title, Sprite picture, string detail, UnityAction open, string chapter = null)
     {
         if (instance == null || IsPinned(key)) return;
         var theory = CaseTheory.Current;
         bool wasReady = Ready(theory);
-        pinned.Add(new Evidence(key, title, picture, detail, SceneManager.GetActiveScene().name, open));
-        if (announce) Toast.Show(title, picture, Testimony.IsStatement(key), !wasReady && Ready(theory));
+        pinned.Add(new Evidence(key, title, picture, detail, chapter ?? SceneManager.GetActiveScene().name, open));
+        if (chapter == null) Toast.Show(title, picture, Testimony.IsStatement(key), !wasReady && Ready(theory));
     }
 
     public static bool IsPinned(string key) => IndexOf(key) >= 0;
@@ -303,6 +305,8 @@ public class CaseBoard : MonoBehaviour
             levelStarts.Clear();
             CaseTheory.Reset();
             Accusation.Reset();
+            // Saved as played, so the next chapter sees a normal run and keeps the board as the player built it.
+            levelStarts.Add((scene.name, new List<Evidence>()));
         }
         else if (played >= 0)
         {
@@ -315,10 +319,20 @@ public class CaseBoard : MonoBehaviour
         }
         else
         {
-            // Chapter select can open Level 3 without Level 2, where the mechanic's statement its theory needs is
-            // pinned. It goes on quietly (a cold start is no discovery) and before the starting board is saved.
-            var statement = Accusation.WrongMan ? Testimony.SalStatement : Testimony.JoeConfession;
-            if (scene.name == "Level_3") Testimony.Pin(statement, announce: false);
+            // Chapter select can open a chapter whose chapter before was never played in this run. The main case
+            // starts afresh there, so another case's evidence (the prologue's) doesn't stay on the board.
+            string previous = MainCase.ChapterBefore(scene.name);
+            if (previous != null && levelStarts.FindIndex(start => start.scene == previous) < 0)
+            {
+                pinned.Clear();
+                levelStarts.Clear();
+                CaseTheory.Reset();
+            }
+            // Then whatever the earlier chapters would have pinned goes up before the starting board is saved. After
+            // a normal run it is all there already. None of it is NEW: a cold start is no discovery.
+            int found = pinned.Count;
+            MainCase.PinEarlierChapters(scene.name);
+            if (pinned.Count > found) seenCount = pinned.Count;
             levelStarts.Add((scene.name, new List<Evidence>(pinned)));
         }
         seenCount = Mathf.Min(seenCount, pinned.Count); // cards pinned again after the board was cut back are new again
