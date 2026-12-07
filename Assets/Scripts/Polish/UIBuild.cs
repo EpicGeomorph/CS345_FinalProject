@@ -207,20 +207,22 @@ public static class UIBuild
     }
 
     /// <summary>
-    /// A menu row, as on the pause menu: a label in capitals beside a short lead bar. The menu decides which row is
-    /// selected, so the mouse and the keys share one choice; the row only reports the pointer to it.
+    /// A menu row, as on the pause menu and the title screen: a label in capitals beside a short lead bar. The menu
+    /// decides which row is selected, so the mouse and the keys share one choice; the row only reports the pointer to
+    /// it. The label sits left unless centred, and is Paper at rest unless restColor says otherwise.
     /// </summary>
-    public static MenuRow Row(string label, Transform parent, Vector2 size, float fontSize, Action hovered, Action clicked)
+    public static MenuRow Row(string label, Transform parent, Vector2 size, float fontSize, Action hovered, Action clicked,
+        bool centred = false, Color? restColor = null)
     {
         var rect = Panel(label, parent, WithAlpha(Paper, 0f));   // the paper fill, and the pointer's target across the whole row
         rect.sizeDelta = size;
         var row = rect.gameObject.AddComponent<MenuRow>();
-        row.Build(label, fontSize, hovered, clicked);
+        row.Build(label, fontSize, hovered, clicked, centred, restColor ?? Paper);
         return row;
     }
 
     /// <summary>
-    /// The look of a Row. At rest it is a paper label beside a graphite bar; selected, it fills with paper, the label
+    /// The look of a Row. At rest it is a label beside a graphite bar; selected, it fills with paper, the label
     /// turns ink and steps right and the bar turns oxblood, so selection is never shown by colour alone.
     /// </summary>
     public sealed class MenuRow : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
@@ -236,15 +238,19 @@ public static class UIBuild
         TextMeshProUGUI text;
         Action onHover;
         Action onClick;
+        Color restColor;
+        float labelRight;
         float progress;
 
         /// <summary>Whether this is the menu's current row. The row eases into or out of its selected look.</summary>
         public bool Selected { get; set; }
 
-        public void Build(string label, float fontSize, Action hovered, Action clicked)
+        public void Build(string label, float fontSize, Action hovered, Action clicked, bool centred, Color rest)
         {
             onHover = hovered;
             onClick = clicked;
+            restColor = rest;
+            labelRight = centred ? -LabelLeft : 0f;   // a centred label keeps the same margin on both sides, so it stays on the row's middle
             fill = GetComponent<Image>();
 
             var bar = Panel("Lead", transform, Graphite, raycast: false);
@@ -254,7 +260,7 @@ public static class UIBuild
             lead = bar.GetComponent<Image>();
 
             text = Text("Label", transform, "", Fonts.Label, fontSize, Paper, LabelSpacing);
-            text.alignment = TextAlignmentOptions.Left;
+            text.alignment = centred ? TextAlignmentOptions.Center : TextAlignmentOptions.Left;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             Stretch(text.rectTransform);
             SetLabel(label);
@@ -282,8 +288,10 @@ public static class UIBuild
             float k = UITween.EaseOutCubic(progress);
             fill.color = WithAlpha(Paper, k);
             lead.color = Color.Lerp(Graphite, Oxblood, k);
-            text.color = Color.Lerp(Paper, Ink, k);
-            text.rectTransform.offsetMin = new Vector2(LabelLeft + SelectShift * k, 0f);
+            text.color = Color.Lerp(restColor, Ink, k);
+            float shift = SelectShift * k;
+            text.rectTransform.offsetMin = new Vector2(LabelLeft + shift, 0f);
+            text.rectTransform.offsetMax = new Vector2(labelRight + shift, 0f);
         }
     }
 
