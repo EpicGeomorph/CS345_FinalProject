@@ -28,8 +28,11 @@ public class CaseClosedScreen : MonoBehaviour
     const float PageShadow = 20f;
     const float ShadowAlpha = 0.6f;
     const float VignetteAlpha = 0.18f;
-    const float CreaseWidth = 2f;
-    const float CreaseAlpha = 0.25f;
+    // Rules on the tilted page alias into dashes below 2 screen pixels; the canvas scales to 0.67 at 1280x720,
+    // so a thin rule is 3 units and the heavy one twice that.
+    const float ThinRule = 3f;
+    const float HeavyRule = 6f;
+    const float CreaseAlpha = 0.2f;
     const float TextWidth = 980f;
     const float MastheadY = 368f;
     static readonly Vector2 MastheadSize = new Vector2(TextWidth, 144);   // 1.5x the size: Anton's line is tall
@@ -256,14 +259,14 @@ public class CaseClosedScreen : MonoBehaviour
         var vignette = UIBuild.Panel("Vignette", paper, UIBuild.WithAlpha(UIBuild.Smoke, VignetteAlpha), raycast: false);
         UIBuild.Stretch(vignette);
         vignette.GetComponent<Image>().sprite = UITextures.Vignette;
-        Rule(paper, Vector2.zero, new Vector2(CreaseWidth, PageSize.y), UIBuild.WithAlpha(UIBuild.FadedInk, CreaseAlpha));
+        Rule(paper, Vector2.zero, new Vector2(ThinRule, PageSize.y), UIBuild.WithAlpha(UIBuild.FadedInk, CreaseAlpha));
 
         PageText(paper, "THE DIRT DIGGER", UIBuild.Fonts.Display, 96, UIBuild.Ink, new Vector2(0, MastheadY), MastheadSize)
             .characterSpacing = 6;
-        Rule(paper, new Vector2(0, HeavyRuleY), new Vector2(TextWidth, 3), UIBuild.Ink);
+        Rule(paper, new Vector2(0, HeavyRuleY), new Vector2(TextWidth, HeavyRule), UIBuild.Ink);
         PageText(paper, "MAIN STREET EDITION          NOVEMBER 30          FIVE CENTS", UIBuild.Fonts.Label, 18, UIBuild.Ink,
             new Vector2(0, FolioY), FolioSize).characterSpacing = 4;
-        Rule(paper, new Vector2(0, LightRuleY), new Vector2(TextWidth, 1), UIBuild.Ink);
+        Rule(paper, new Vector2(0, LightRuleY), new Vector2(TextWidth, ThinRule), UIBuild.Ink);
         var headline = PageText(paper, news.headline, UIBuild.Fonts.Display, 76, UIBuild.Ink, new Vector2(0, HeadlineY), HeadlineSize);
         headline.lineSpacing = HeadlineLineSpacing;
         headline.enableAutoSizing = true;
@@ -271,8 +274,8 @@ public class CaseClosedScreen : MonoBehaviour
         PageText(paper, news.subhead, UIBuild.Fonts.Reading, 30, UIBuild.FadedInk, new Vector2(0, SubheadY), SubheadSize)
             .fontStyle = FontStyles.Italic;
 
-        Rule(paper, new Vector2(0, ColumnsTop), new Vector2(TextWidth, 1), UIBuild.Ink);
-        Rule(paper, new Vector2(0, (ColumnsTop + ColumnsBottom) / 2f), new Vector2(1, ColumnsTop - ColumnsBottom), UIBuild.Ink);
+        Rule(paper, new Vector2(0, ColumnsTop), new Vector2(TextWidth, ThinRule), UIBuild.Ink);
+        Rule(paper, new Vector2(0, (ColumnsTop + ColumnsBottom) / 2f), new Vector2(ThinRule, ColumnsTop - ColumnsBottom), UIBuild.Ink);
 
         var well = UIBuild.Panel("PhotoWell", paper, UIBuild.Soot, raycast: false);
         UIBuild.Place(well, new Vector2(-ColumnX, PhotoWellY), PhotoWellSize);
