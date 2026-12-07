@@ -74,7 +74,7 @@ public class MainMenu : MonoBehaviour
     const string MusicClip = "Audio/MainMenu_Jazz";
     const float MusicVolume = 0.5f;
     const float MusicFadeInSeconds = 2.5f;
-    const float MusicFadeOutSeconds = 0.6f; // matches SceneFader's fade to black
+    const float MusicFadeOutSeconds = SceneFader.FadeOutSeconds; // silent by the time the screen is black
 
     const string HoverClip = "Audio/UIHover";
     const float HoverVolume = 0.25f;
