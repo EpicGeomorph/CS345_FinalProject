@@ -157,6 +157,9 @@ public class InventoryHud : MonoBehaviour
         const float DropTilt = 12f;
         const float DropSeconds = 0.35f;
 
+        // A click never selects the item, so Enter and Space can't open Inspect over the board or a conversation.
+        static readonly Navigation NoNavigation = new Navigation { mode = Navigation.Mode.None };
+
         InventoryHud owner;
         RectTransform mount;
         RectTransform item;
@@ -186,6 +189,7 @@ public class InventoryHud : MonoBehaviour
             item.SetParent(mount, false);
             UIBuild.Place(item, Vector2.zero, item.sizeDelta);
             item.localRotation = Quaternion.identity;
+            item.GetComponentInChildren<Button>().navigation = NoNavigation;
 
             var barRect = UIBuild.Panel("Bar", mount, UIBuild.Oxblood, raycast: false);
             barRect.anchorMin = Vector2.zero;
