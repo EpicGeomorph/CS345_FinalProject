@@ -1,16 +1,23 @@
 using System.Collections.Generic;
+using DialogueEditor;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Shows an "E" keycap and a verb ("TALK" or "LOOK") above whatever the player can talk to or use right now
-// (Design/UI_Spec.md, 4.4). It uses the same range as ConversationStarter, so the prompt is visible exactly
-// when E works. It sits just above the top of the thing's sprite, breathes gently while shown, flashes red
-// when E is pressed and is hidden whenever something else is on screen (PlayerControl.Busy).
+// Shows an "E" keycap and a verb above whatever the player can talk to or use right now (Design/UI_Spec.md,
+// 4.4). The verb comes from the conversation's opening line: a door asks "Enter ...?" or "Leave ...?", the
+// things in Things are looked at, and everyone else is talked to. It uses the same range as
+// ConversationStarter, so the prompt is visible exactly when E works. It sits just above the top of the
+// thing's sprite, breathes gently while shown, flashes red when E is pressed and is hidden whenever something
+// else is on screen (PlayerControl.Busy).
 public class InteractPrompt : MonoBehaviour
 {
     const int SortingOrder = 40;            // under the case board (45) and the Inspect popup (50)
+
+    // Speakers that are objects, not people: their conversations narrate what the detective sees.
+    static readonly HashSet<string> Things = new HashSet<string> { "Car", "Victim", "Dead Body", "Cabinet", "Table", "Joe's Mechanic Shop" };
+    static readonly string[] DoorWords = { "Enter", "Leave" };
 
     const float AboveArt = 0.35f;           // world units above the top of the sprite
     const float AboveSpot = 1.6f;           // world units above the conversation spot, when there is no sprite
@@ -144,12 +151,27 @@ public class InteractPrompt : MonoBehaviour
     {
         shown = starter;
         art = starter.GetComponentInParent<SpriteRenderer>();   // the starter's own sprite first, then its parents'
-        verb.text = art != null ? "TALK" : "LOOK";
+        verb.text = Verb(starter.GetComponent<NPCConversation>());
         shownAmount = 0f;
 
         Vector2 pillSize = new Vector2(verb.preferredWidth, verb.preferredHeight) + PillPadding * 2f;
         PlaceLeft(pill, KeySize + VerbGap, pillSize);
         chip.sizeDelta = new Vector2(KeySize + VerbGap + pillSize.x, KeySize);
+    }
+
+    /// <summary>ENTER or LEAVE for a door's question, LOOK for a thing, otherwise TALK.</summary>
+    static string Verb(NPCConversation conversation)
+    {
+        if (conversation == null) return "TALK";
+        var opening = conversation.Deserialize().Root;
+        if (opening.Text.TrimEnd().EndsWith("?"))
+        {
+            foreach (var word in DoorWords)
+            {
+                if (opening.Text.StartsWith(word + " ")) return word.ToUpperInvariant();
+            }
+        }
+        return Things.Contains(opening.Name) ? "LOOK" : "TALK";
     }
 
     /// <summary>The world point the prompt stands on: just above the top of the art, or above the spot itself.</summary>
