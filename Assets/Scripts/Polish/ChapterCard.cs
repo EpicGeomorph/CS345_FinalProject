@@ -2,10 +2,12 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 // A film-style chapter title as each level fades in (Design/UI_Spec.md, 4.8): ink letterbox bars close in,
-// a small "CHAPTER 2" line and a red rule are drawn, then the chapter's name settles into place from wide
-// letter spacing, over the case number. It holds, fades away with the bars and removes itself.
+// a soft band of smoke darkens the middle of the screen, a small "CHAPTER 2" line and a red rule are drawn, then
+// the chapter's name settles into place from wide letter spacing, over the case number. It holds, fades away with
+// the bars and removes itself.
 public class ChapterCard : MonoBehaviour
 {
     /// <summary>Each level's chapter and title, in story order. The case board's heading reads them too.</summary>
@@ -22,6 +24,9 @@ public class ChapterCard : MonoBehaviour
     const string CaseNumber = "CASE No. 52-1130";
 
     const float BarHeight = 96f;
+    const float ShadeHeight = 420f;
+    const float ShadeFeather = 120f;        // each soft edge; the label and dateline sit just inside where the edges start to fade
+    const float ShadeAlpha = 0.55f;
     const float BlockY = 40f;
     const float LabelY = 100f;
     const float RuleY = 76f;
@@ -77,6 +82,9 @@ public class ChapterCard : MonoBehaviour
         UIBuild.OverlayCanvas(gameObject, SortingOrder, clickable: false);
         var group = gameObject.AddComponent<CanvasGroup>();   // the closing fade takes the text and the bars together
 
+        // The block draws straight over the level, so the title crosses the player and the props behind it and the
+        // grey dateline is lost; the band gives the text a steady dark ground. Built first, so it sits under the rest.
+        var shade = Shade();
         var topBar = Bar("TopBar", 1f);
         var bottomBar = Bar("BottomBar", 0f);
 
@@ -107,6 +115,7 @@ public class ChapterCard : MonoBehaviour
         yield return UITween.Run(BarSeconds, UITween.EaseInOutCubic, k =>
         {
             topBar.sizeDelta = bottomBar.sizeDelta = new Vector2(0, BarHeight * k);
+            shade.alpha = k;
         });
         yield return UITween.Run(RuleSeconds, UITween.EaseOutCubic, k =>
         {
@@ -134,5 +143,42 @@ public class ChapterCard : MonoBehaviour
         bar.anchoredPosition = Vector2.zero;
         bar.sizeDelta = Vector2.zero;
         return bar;
+    }
+
+    /// <summary>A full-width Smoke band centred on the block: solid in the middle, feathered to clear at top and bottom.</summary>
+    CanvasGroup Shade()
+    {
+        var band = new GameObject("Shade", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
+        band.SetParent(transform, false);
+        band.anchorMin = new Vector2(0f, 0.5f);
+        band.anchorMax = new Vector2(1f, 0.5f);
+        band.anchoredPosition = new Vector2(0, BlockY);
+        band.sizeDelta = new Vector2(0, ShadeHeight);
+
+        var smoke = UIBuild.WithAlpha(UIBuild.Smoke, ShadeAlpha);
+        var core = UIBuild.Panel("Core", band, smoke, raycast: false);
+        UIBuild.Stretch(core);
+        core.offsetMin = new Vector2(0, ShadeFeather);
+        core.offsetMax = new Vector2(0, -ShadeFeather);
+        ShadeEdge(band, smoke, top: true);
+        ShadeEdge(band, smoke, top: false);
+
+        var group = band.GetComponent<CanvasGroup>();
+        group.alpha = 0f;
+        return group;
+    }
+
+    /// <summary>One feathered edge of the shade band, solid where it meets the core.</summary>
+    void ShadeEdge(RectTransform band, Color color, bool top)
+    {
+        var edge = UIBuild.Panel(top ? "TopEdge" : "BottomEdge", band, color, raycast: false);
+        edge.GetComponent<Image>().sprite = UITextures.VerticalFade;
+        float anchorY = top ? 1f : 0f;
+        edge.anchorMin = new Vector2(0f, anchorY);
+        edge.anchorMax = new Vector2(1f, anchorY);
+        edge.anchoredPosition = new Vector2(0, top ? -ShadeFeather / 2f : ShadeFeather / 2f);
+        edge.sizeDelta = new Vector2(0, ShadeFeather);
+        // The fade is solid at its bottom, which already meets the core on the top edge; mirror it for the bottom one.
+        if (!top) edge.localScale = new Vector3(1f, -1f, 1f);
     }
 }
