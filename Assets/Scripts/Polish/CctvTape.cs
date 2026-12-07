@@ -241,9 +241,10 @@ public class CctvTape : MonoBehaviour
 
     void Build()
     {
-        UIBuild.OverlayCanvas(gameObject, SortingOrder, clickable: false);
+        // The black takes the pointer, so a replay over the case board can't place a clue on it unseen.
+        UIBuild.OverlayCanvas(gameObject, SortingOrder, clickable: true);
         group = gameObject.AddComponent<CanvasGroup>();
-        UIBuild.Stretch(UIBuild.Panel("Black", transform, Color.black, raycast: false));
+        UIBuild.Stretch(UIBuild.Panel("Black", transform, Color.black));
 
         feed = new GameObject("Feed", typeof(RectTransform)).GetComponent<RectTransform>();
         feed.SetParent(transform, false);

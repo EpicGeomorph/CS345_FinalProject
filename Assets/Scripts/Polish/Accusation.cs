@@ -16,4 +16,7 @@ public static class Accusation
     public static void AccuseJoe() => WrongMan = false;
 
     public static void AccuseSal() => WrongMan = true;
+
+    /// <summary>Forgets the accusation when a new case starts, so the chapter list and Level 2 don't follow the last game's choice.</summary>
+    public static void Reset() => WrongMan = false;
 }

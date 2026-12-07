@@ -302,6 +302,7 @@ public class CaseBoard : MonoBehaviour
             pinned.Clear();
             levelStarts.Clear();
             CaseTheory.Reset();
+            Accusation.Reset();
         }
         else if (played >= 0)
         {
@@ -480,6 +481,7 @@ public class CaseBoard : MonoBehaviour
     {
         var button = target.gameObject.AddComponent<Button>();
         button.transition = Selectable.Transition.None;   // the board draws its own states
+        button.navigation = new Navigation { mode = Navigation.Mode.None };   // a click never selects it, so Space can't press it again (or replay the tape)
         button.onClick.AddListener(onClick);
     }
 
