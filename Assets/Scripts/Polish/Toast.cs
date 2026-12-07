@@ -46,8 +46,8 @@ public class Toast : MonoBehaviour
     const float KeyPulsePeak = 1.12f;
     const int KeyPulses = 2;
 
-    static readonly Queue<(string title, Sprite picture, bool newTheory)> waiting =
-        new Queue<(string title, Sprite picture, bool newTheory)>();
+    static readonly Queue<(string title, Sprite picture, bool statement, bool newTheory)> waiting =
+        new Queue<(string title, Sprite picture, bool statement, bool newTheory)>();
 
     RectTransform holder;   // follows the top or bottom spot
     RectTransform body;     // moves and fades within it
@@ -68,10 +68,11 @@ public class Toast : MonoBehaviour
         go.AddComponent<Toast>();
     }
 
-    /// <summary>Queues a slip for a clue just pinned. NewTheory: the pin completed the chapter's theory.</summary>
-    public static void Show(string title, Sprite picture, bool newTheory)
+    /// <summary>Queues a slip for a clue just pinned. Statement: the picture is a person's portrait.
+    /// NewTheory: the pin completed the chapter's theory.</summary>
+    public static void Show(string title, Sprite picture, bool statement, bool newTheory)
     {
-        waiting.Enqueue((title, picture, newTheory));
+        waiting.Enqueue((title, picture, statement, newTheory));
     }
 
     static bool Held => ChapterCard.IsShowing || CaseBoard.IsOpen;
@@ -165,12 +166,22 @@ public class Toast : MonoBehaviour
         key.anchoredPosition = new Vector2(-KeyRight, 0f);
     }
 
-    IEnumerator Play((string title, Sprite picture, bool newTheory) note)
+    IEnumerator Play((string title, Sprite picture, bool statement, bool newTheory) note)
     {
         label.text = note.newTheory ? "NEW THEORY" : "PINNED TO CASE BOARD";
         title.text = note.newTheory ? "Open the case board to test it" : note.title;
         thumbnail.sprite = note.picture;
         thumbnail.enabled = note.picture != null;   // a clue with no picture leaves the well empty
+        // People are grey, clue art keeps its colour; the thumbnail is reused, so each slip sets its own look.
+        if (note.statement)
+        {
+            UIBuild.Desaturate(thumbnail);
+        }
+        else
+        {
+            thumbnail.material = null;
+            thumbnail.color = Color.white;
+        }
         pin.gameObject.SetActive(!note.newTheory);
         dot.gameObject.SetActive(note.newTheory);
         pin.localScale = Vector3.zero;

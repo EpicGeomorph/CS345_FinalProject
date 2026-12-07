@@ -111,7 +111,6 @@ public class CaseBoard : MonoBehaviour
     const float NewChipTilt = 8f;
     static readonly Vector2 PlaySize = new Vector2(64, 24);
     static readonly float[] CardTilt = { -4f, 3f, -2f, 5f, -3f, 2f, 4f, -5f };
-    static readonly Color PortraitTint = new Color(0.86f, 0.86f, 0.86f);   // people are grey; clue art keeps its colour
 
     // The cards fit inside x +-760, y +90 to -336. A chapter with no theory has no theory card above them,
     // so its cards may rise to just under the heading.
@@ -228,7 +227,7 @@ public class CaseBoard : MonoBehaviour
         var theory = CaseTheory.Current;
         bool wasReady = Ready(theory);
         pinned.Add(new Evidence(key, title, picture, detail, SceneManager.GetActiveScene().name, open));
-        Toast.Show(title, picture, !wasReady && Ready(theory));
+        Toast.Show(title, picture, Testimony.IsStatement(key), !wasReady && Ready(theory));
     }
 
     public static bool IsPinned(string key) => IndexOf(key) >= 0;
@@ -798,13 +797,14 @@ public class CaseBoard : MonoBehaviour
         UIBuild.Place(well, new Vector2(0f, WellY), WellSize);
         if (evidence.picture != null)
         {
-            var photo = UIBuild.Panel("Photo", well, statement ? PortraitTint : Color.white, raycast: false);
+            var photo = UIBuild.Panel("Photo", well, Color.white, raycast: false);
             UIBuild.Stretch(photo);
             photo.offsetMin = Vector2.one * PictureInset;
             photo.offsetMax = -photo.offsetMin;
             var image = photo.GetComponent<Image>();
             image.sprite = evidence.picture;
             image.preserveAspect = true;
+            if (statement) UIBuild.Desaturate(image);   // people are grey; clue art keeps its colour
         }
 
         if (statement)

@@ -35,7 +35,6 @@ public class DialogueSkin : MonoBehaviour
     const float PhotoSize = 168f;
     const float SpeakerRise = 10f;
     const float SpeakerSeconds = 0.16f;
-    static readonly Color PortraitTint = new Color(0.86f, 0.86f, 0.86f);   // people are grey; clue art keeps its colour
     const string CaseNumber = "CASE 52-1130";
 
     const float TextLeft = 252f;            // beside the mugshot
@@ -442,7 +441,7 @@ public class DialogueSkin : MonoBehaviour
     void ShowSpeaker(bool pictured)
     {
         mugshot.gameObject.SetActive(pictured);
-        manager.NpcIcon.color = PortraitTint;   // full alpha too: the card's group carries the fade
+        UIBuild.Desaturate(manager.NpcIcon);   // full alpha too: the card's group carries the fade
 
         var speaker = manager.NpcIcon.sprite;
         if (speaker == shownSpeaker) return;

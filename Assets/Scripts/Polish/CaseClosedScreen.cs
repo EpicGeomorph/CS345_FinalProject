@@ -60,7 +60,6 @@ public class CaseClosedScreen : MonoBehaviour
     const float BylineY = -72f;
     static readonly Vector2 BylineSize = new Vector2(ColumnWidth, 30);
     const float BodyTop = -92f;
-    static readonly Color PortraitTint = new Color(0.86f, 0.86f, 0.86f);   // people are grey
 
     // The stamp: on the page's bottom-right corner for Joe's ending, below the truth on the closing card for Sal's.
     static readonly Vector2 StampSize = new Vector2(560, 150);
@@ -281,13 +280,14 @@ public class CaseClosedScreen : MonoBehaviour
         UIBuild.Place(well, new Vector2(-ColumnX, PhotoWellY), PhotoWellSize);
         if (photo != null)
         {
-            var picture = UIBuild.Panel("Photo", well, PortraitTint, raycast: false);
+            var picture = UIBuild.Panel("Photo", well, Color.white, raycast: false);
             UIBuild.Stretch(picture);
             picture.offsetMin = Vector2.one * PhotoInset;
             picture.offsetMax = -Vector2.one * PhotoInset;
             var image = picture.GetComponent<Image>();
             image.sprite = photo;
             image.preserveAspect = true;
+            UIBuild.Desaturate(image);   // people are grey
         }
         PageText(paper, news.caption, UIBuild.Fonts.Reading, 18, UIBuild.FadedInk, new Vector2(-ColumnX, CaptionY), CaptionSize)
             .fontStyle = FontStyles.Italic;

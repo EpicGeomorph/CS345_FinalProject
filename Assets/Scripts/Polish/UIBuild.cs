@@ -80,6 +80,24 @@ public static class UIBuild
         }
     }
 
+    const string DesaturatePath = "Materials/UIDesaturate";
+    static readonly Color DesaturateTint = new Color(0.86f, 0.86f, 0.86f);   // only dims the colour; used if the material is missing
+    static Material desaturate;
+    static bool desaturateLoaded;
+
+    /// <summary>Shows a person's picture in grey, since colour is kept for evidence. Also resets the image to full alpha.</summary>
+    public static void Desaturate(Image image)
+    {
+        if (!desaturateLoaded)
+        {
+            desaturate = Resources.Load<Material>(DesaturatePath);
+            if (desaturate == null) Debug.LogWarning($"Material '{DesaturatePath}' is not in a Resources folder; people are tinted instead.");
+            desaturateLoaded = true;
+        }
+        image.material = desaturate;
+        image.color = desaturate != null ? Color.white : DesaturateTint;
+    }
+
     /// <summary>The same colour at a different opacity.</summary>
     public static Color WithAlpha(Color color, float alpha)
     {
