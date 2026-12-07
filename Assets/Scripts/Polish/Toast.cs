@@ -14,7 +14,7 @@ public class Toast : MonoBehaviour
     const int SortingOrder = 55;   // over Inspect (50), under pause (80)
 
     static readonly Vector2 TopPosition = new Vector2(0, -148);   // under the objective block and the letterbox
-    static readonly Vector2 BottomPosition = new Vector2(0, 40);  // under the Inspect window, whose bottom is at +120
+    static readonly Vector2 BottomPosition = new Vector2(0, 40);  // under the Inspect window, whose bottom InspectUI keeps at +120 or higher
     static readonly Vector2 SlipSize = new Vector2(640, 76);
     const float SlipTilt = -1f;
     const float ShadowSpread = 10f;

@@ -22,6 +22,9 @@ public class CaseClosedScreen : MonoBehaviour
     const string JoeSprite = "Mechanic_0";
     const string SalSprite = "captainimage_0";
 
+    // Everything but the blackout is laid out for a 1080-tall canvas and shrinks to fit a shorter one (ultrawide).
+    const float LayoutHeight = 1080f;
+
     // The page, in its own coordinates (1120x900, centre at 0,0).
     const float PageY = 50f;
     static readonly Vector2 PageSize = new Vector2(1120, 900);
@@ -145,6 +148,7 @@ public class CaseClosedScreen : MonoBehaviour
     static CaseClosedScreen showing;
 
     CanvasGroup blackout;
+    RectTransform fit;     // holds the page, the truth, the closing card's stamp and the buttons
     RectTransform sheet;
     CanvasGroup page;
     TextMeshProUGUI truth;
@@ -209,19 +213,23 @@ public class CaseClosedScreen : MonoBehaviour
         blackout = black.gameObject.AddComponent<CanvasGroup>();
         blackout.alpha = 0f;
 
+        fit = new GameObject("Fit", typeof(RectTransform)).GetComponent<RectTransform>();
+        fit.SetParent(transform, false);
+        UIBuild.Stretch(fit);
+
         BuildFrontPage(Accusation.WrongMan ? WrongMan : Convicted, Accusation.WrongMan ? sal : joe);
 
-        truth = UIBuild.Text("Truth", transform, Truth, 44, UIBuild.Paper, FontStyles.Italic);
+        truth = UIBuild.Text("Truth", fit, Truth, 44, UIBuild.Paper, FontStyles.Italic);
         UIBuild.Place(truth.rectTransform, TruthPosition, TruthSize);
         truth.maxVisibleCharacters = 0;   // typed out after the stamp
 
         // On the page the stamp's specks are paper; on the closing card they are the black around it.
         stamp = Accusation.WrongMan
-            ? Stamp(transform, CardStampCentre, "CASE CLOSED\n<size=55%>THE WRONG MAN</size>", UIBuild.Smoke)
+            ? Stamp(fit, CardStampCentre, "CASE CLOSED\n<size=55%>THE WRONG MAN</size>", UIBuild.Smoke)
             : Stamp(sheet, PageStampCentre, "CASE CLOSED", UIBuild.Paper);
 
         var row = new GameObject("Buttons", typeof(RectTransform)).GetComponent<RectTransform>();
-        row.SetParent(transform, false);
+        row.SetParent(fit, false);
         UIBuild.Place(row, new Vector2(0, ButtonsY), new Vector2(ButtonX * 2 + ButtonSize.x, ButtonSize.y));
         buttons = row.gameObject.AddComponent<CanvasGroup>();
         buttons.alpha = 0f;
@@ -243,7 +251,7 @@ public class CaseClosedScreen : MonoBehaviour
     void BuildFrontPage(FrontPage news, Sprite photo)
     {
         sheet = new GameObject("Sheet", typeof(RectTransform)).GetComponent<RectTransform>();
-        sheet.SetParent(transform, false);
+        sheet.SetParent(fit, false);
         UIBuild.Place(sheet, new Vector2(0, PageY), PageSize);
         page = sheet.gameObject.AddComponent<CanvasGroup>();
         page.alpha = 0f;
@@ -346,6 +354,7 @@ public class CaseClosedScreen : MonoBehaviour
     {
         yield return UITween.Fade(blackout, 1f, BlackoutSeconds);
 
+        fit.localScale = Vector3.one * Mathf.Min(1f, ((RectTransform)transform).rect.height / LayoutHeight);   // the canvas has its size by now
         page.alpha = 1f;
         yield return UITween.Run(SpinSeconds, UITween.EaseOutCubic, k =>
         {

@@ -21,6 +21,7 @@ public class InspectUI : MonoBehaviour
 {
     // Positions are from the window's centre, in 1920x1080 reference pixels.
     static readonly Vector2 WindowSize = new Vector2(1120, 840);
+    const float ToastClearance = 120f;   // the window's bottom edge above the screen's, as at 1080: the toast drops in below it
     const float CardAlpha = 0.96f;
     const float ShadowSpread = 24f;
     const float ShadowAlpha = 0.6f;
@@ -401,17 +402,20 @@ public class InspectUI : MonoBehaviour
         slot = StartCoroutine(routine);
     }
 
-    // The dimmer fades in while the window grows from slightly small.
+    // The dimmer fades in while the window grows from slightly small. On a canvas shorter than 1080 (ultrawide)
+    // the window also shrinks to keep its bottom edge clear of the toast.
     private IEnumerator OpenMotion()
     {
         popupGroup.alpha = 1f;
         popupGroup.blocksRaycasts = true;
+        var canvas = (RectTransform)window.GetComponentInParent<Canvas>().rootCanvas.transform;
+        float fit = Mathf.Min(1f, (canvas.rect.height / 2f - ToastClearance) / (WindowSize.y / 2f));
         yield return UITween.Run(OpenSeconds, t => t, t =>
         {
             dimmer.color = UIBuild.WithAlpha(UIBuild.Smoke, DimAlpha * Mathf.Clamp01(t * OpenSeconds / DimSeconds));
             float k = UITween.EaseOutCubic(t);
             windowGroup.alpha = k;
-            window.localScale = Vector3.one * Mathf.Lerp(OpenScale, 1f, k);
+            window.localScale = Vector3.one * fit * Mathf.Lerp(OpenScale, 1f, k);
         });
     }
 

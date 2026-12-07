@@ -49,7 +49,9 @@ public class CctvTape : MonoBehaviour
     const float HudSpacing = 8f;
     const float HudAlpha = 0.9f;
     static readonly Vector2 HudSize = new Vector2(700f, 50f);
-    const float HudX = 560f, HudY = 480f;
+    const float HudMarginX = 50f;                                       // from the side of the screen to a HUD line's outer end
+    const float HudMarginY = 60f;                                       // from the top or bottom of the screen to a HUD line's middle
+    static readonly Vector2 PauseNotePosition = new Vector2(0f, 400f);
     const float RecDotSize = 20f;
     const float RecDotGap = 12f;
     const float HintFontSize = 20f;
@@ -270,19 +272,20 @@ public class CctvTape : MonoBehaviour
         grain = Overlay("Grain", grainTexture, new Rect(0f, 0f, 1920f / 256f, 1080f / 256f));
         grain.color = new Color(1f, 1f, 1f, GrainAlpha);
 
-        Label("Camera", "CAM 04   MAIN ST", new Vector2(-HudX, HudY), TextAlignmentOptions.Left);
+        InCorner(Label("Camera", "CAM 04   MAIN ST", TextAlignmentOptions.Left), new Vector2(0f, 1f));
         rec = BuildRec();
-        timestamp = Label("Time", "", new Vector2(-HudX, -HudY), TextAlignmentOptions.Left);
+        timestamp = InCorner(Label("Time", "", TextAlignmentOptions.Left), Vector2.zero);
         if (intro) Hints(("ESC", "SKIP"));
         else Hints(("SPACE", "PAUSE"), ("ESC", "CLOSE"));
-        pauseNote = Label("Paused", "", new Vector2(0f, 400f), TextAlignmentOptions.Center);
+        pauseNote = Label("Paused", "", TextAlignmentOptions.Center);
+        pauseNote.rectTransform.anchoredPosition = PauseNotePosition;
         pauseNote.enabled = false;
     }
 
     /// <summary>REC in the top-right corner behind an oxblood dot, the one red thing on the HUD; it blinks while the tape runs.</summary>
     GameObject BuildRec()
     {
-        var label = Label("Rec", "REC", new Vector2(HudX, HudY), TextAlignmentOptions.Right);
+        var label = InCorner(Label("Rec", "REC", TextAlignmentOptions.Right), Vector2.one);
         var dot = UIBuild.Panel("Dot", label.rectTransform, UIBuild.Oxblood, raycast: false);
         dot.GetComponent<Image>().sprite = UITextures.Dot;
         dot.anchorMin = dot.anchorMax = dot.pivot = new Vector2(1f, 0.5f);
@@ -294,7 +297,7 @@ public class CctvTape : MonoBehaviour
     /// <summary>The key hints along the bottom-right, each a keycap and its word, laid out from the right edge leftwards.</summary>
     void Hints(params (string key, string word)[] hints)
     {
-        float right = HudX + HudSize.x / 2f;
+        float right = -HudMarginX;
         for (int i = hints.Length - 1; i >= 0; i--)
         {
             var word = UIBuild.Text(hints[i].word, transform, hints[i].word, UIBuild.Fonts.Label, HintFontSize, UIBuild.Graphite, HintSpacing);
@@ -311,10 +314,13 @@ public class CctvTape : MonoBehaviour
         }
     }
 
+    /// <summary>Places a hint by its right edge, measured from the bottom-right corner like the other HUD corners.</summary>
     static void PlaceRightEdge(RectTransform rect, float right, Vector2 size)
     {
-        UIBuild.Place(rect, new Vector2(right, -HudY), size);
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
         rect.pivot = new Vector2(1f, 0.5f);
+        rect.anchoredPosition = new Vector2(right, HudMarginY);
+        rect.sizeDelta = size;
     }
 
     /// <summary>The enhanced frame: the car's rear plate blown up, hidden until E is pressed on a paused frame.</summary>
@@ -354,12 +360,23 @@ public class CctvTape : MonoBehaviour
         return image;
     }
 
-    TextMeshProUGUI Label(string name, string value, Vector2 position, TextAlignmentOptions alignment)
+    TextMeshProUGUI Label(string name, string value, TextAlignmentOptions alignment)
     {
         var text = UIBuild.Text(name, transform, value, UIBuild.Fonts.Label, HudFontSize, UIBuild.WithAlpha(UIBuild.Paper, HudAlpha), HudSpacing);
-        UIBuild.Place(text.rectTransform, position, HudSize);
+        UIBuild.Place(text.rectTransform, Vector2.zero, HudSize);
         text.alignment = alignment;
         text.textWrappingMode = TextWrappingModes.NoWrap;
+        return text;
+    }
+
+    /// <summary>Anchors a HUD box to a screen corner (0 or 1 on each axis) as far in from its edges as at 1920x1080,
+    /// so a 4:3 or ultrawide screen never pushes it off.</summary>
+    static TextMeshProUGUI InCorner(TextMeshProUGUI text, Vector2 corner)
+    {
+        var rect = text.rectTransform;
+        rect.anchorMin = rect.anchorMax = corner;
+        var inward = Vector2.one - 2f * corner;   // +1 away from a left or bottom edge, -1 away from a right or top one
+        rect.anchoredPosition = Vector2.Scale(inward, new Vector2(HudMarginX + HudSize.x / 2f, HudMarginY));
         return text;
     }
 
