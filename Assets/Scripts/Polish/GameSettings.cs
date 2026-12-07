@@ -1,8 +1,9 @@
 using UnityEngine;
 
 // The player's settings, kept in PlayerPrefs under "noir.*" so they last between runs. The settings page
-// changes them; volume and fullscreen are applied here, as soon as they change and again on every boot.
-// Text speed and film grain are only stored, for the dialogue and NoirLook to read.
+// (SettingsPanel) changes them. Volume and fullscreen are applied here, as soon as they change and again on every
+// boot; film grain is handed to the current scene's NoirLook as it changes, and each new scene's look reads it.
+// Text speed is only stored, for the dialogue to read.
 public static class GameSettings
 {
     public enum Speed { Slow, Normal, Fast }
@@ -47,7 +48,11 @@ public static class GameSettings
     public static bool FilmGrain
     {
         get => PlayerPrefs.GetInt(FilmGrainKey, 1) == 1;
-        set => PlayerPrefs.SetInt(FilmGrainKey, value ? 1 : 0);
+        set
+        {
+            PlayerPrefs.SetInt(FilmGrainKey, value ? 1 : 0);
+            NoirLook.ApplyGrain(value);
+        }
     }
 
     /// <summary>Until the player picks, whatever the window already is, so boot never changes it uninvited.</summary>

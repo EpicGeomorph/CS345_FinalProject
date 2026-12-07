@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 // dark vignette at the edges, light film grain, a bit more contrast and a faint warm sepia tint.
 // Spawns a higher-priority global Volume on every scene load, so no scene needs editing.
 // Only the settings below are overridden; everything else (e.g. the scene's saturation) is left alone.
+// The grain follows the player's FILM GRAIN setting (GameSettings.FilmGrain), and switches at once when it changes.
 public class NoirLook : MonoBehaviour
 {
     const float Priority = 50f;
@@ -51,6 +52,13 @@ public class NoirLook : MonoBehaviour
 
     VolumeProfile profile;
 
+    /// <summary>Turns the film grain in the current scene's look on or off; GameSettings calls this as the setting changes.</summary>
+    public static void ApplyGrain(bool enabled)
+    {
+        var look = FindFirstObjectByType<NoirLook>();
+        if (look != null && look.profile.TryGet(out FilmGrain grain)) grain.active = enabled;
+    }
+
     void OnDestroy()
     {
         if (profile != null) Destroy(profile);
@@ -69,6 +77,7 @@ public class NoirLook : MonoBehaviour
         grain.type.Override(FilmGrainLookup.Medium3);
         grain.intensity.Override(GrainIntensity);
         grain.response.Override(GrainResponse);
+        grain.active = GameSettings.FilmGrain;
 
         var adjustments = profile.Add<ColorAdjustments>();
         adjustments.contrast.Override(Contrast);

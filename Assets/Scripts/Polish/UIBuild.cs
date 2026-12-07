@@ -1,5 +1,7 @@
+using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Small helpers for building UI in code, shared by the screens in this folder, plus the one palette and the
@@ -202,6 +204,87 @@ public static class UIBuild
             lines[i] = line.GetComponent<Image>();
         }
         return lines;
+    }
+
+    /// <summary>
+    /// A menu row, as on the pause menu: a label in capitals beside a short lead bar. The menu decides which row is
+    /// selected, so the mouse and the keys share one choice; the row only reports the pointer to it.
+    /// </summary>
+    public static MenuRow Row(string label, Transform parent, Vector2 size, float fontSize, Action hovered, Action clicked)
+    {
+        var rect = Panel(label, parent, WithAlpha(Paper, 0f));   // the paper fill, and the pointer's target across the whole row
+        rect.sizeDelta = size;
+        var row = rect.gameObject.AddComponent<MenuRow>();
+        row.Build(label, fontSize, hovered, clicked);
+        return row;
+    }
+
+    /// <summary>
+    /// The look of a Row. At rest it is a paper label beside a graphite bar; selected, it fills with paper, the label
+    /// turns ink and steps right and the bar turns oxblood, so selection is never shown by colour alone.
+    /// </summary>
+    public sealed class MenuRow : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
+    {
+        const float LabelLeft = 28f;
+        const float LabelSpacing = 6f;
+        const float SelectShift = 8f;
+        static readonly Vector2 LeadSize = new Vector2(6, 30);
+        const float StateSeconds = 0.12f;
+
+        Image fill;
+        Image lead;
+        TextMeshProUGUI text;
+        Action onHover;
+        Action onClick;
+        float progress;
+
+        /// <summary>Whether this is the menu's current row. The row eases into or out of its selected look.</summary>
+        public bool Selected { get; set; }
+
+        public void Build(string label, float fontSize, Action hovered, Action clicked)
+        {
+            onHover = hovered;
+            onClick = clicked;
+            fill = GetComponent<Image>();
+
+            var bar = Panel("Lead", transform, Graphite, raycast: false);
+            bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0f, 0.5f);
+            bar.anchoredPosition = Vector2.zero;
+            bar.sizeDelta = LeadSize;
+            lead = bar.GetComponent<Image>();
+
+            text = Text("Label", transform, "", Fonts.Label, fontSize, Paper, LabelSpacing);
+            text.alignment = TextAlignmentOptions.Left;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(text.rectTransform);
+            SetLabel(label);
+            Apply();
+        }
+
+        /// <summary>Changes the words on the row, as for a "click again" check.</summary>
+        public void SetLabel(string label) => text.text = label.ToUpperInvariant();
+
+        public void OnPointerEnter(PointerEventData eventData) => onHover();
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left) onClick();
+        }
+
+        void Update()
+        {
+            progress = Mathf.MoveTowards(progress, Selected ? 1f : 0f, Time.unscaledDeltaTime / StateSeconds);
+            Apply();
+        }
+
+        void Apply()
+        {
+            float k = UITween.EaseOutCubic(progress);
+            fill.color = WithAlpha(Paper, k);
+            lead.color = Color.Lerp(Graphite, Oxblood, k);
+            text.color = Color.Lerp(Paper, Ink, k);
+            text.rectTransform.offsetMin = new Vector2(LabelLeft + SelectShift * k, 0f);
+        }
     }
 
     public static void Stretch(RectTransform rect)
