@@ -44,13 +44,9 @@ public class DialogueSkin : MonoBehaviour
     const float NameBarGap = 12f;
     const float TextTop = 64f;
     const float TextBottom = 20f;
-    const float SpeechMinSize = 28f;
-    const float ChoiceMinSize = 24f;        // the text column is narrower beside options
 
     const float RowsBottom = 20f;
     const float ChoiceWidth = 560f;
-    const float ContinueMinWidth = 240f;
-    const float ContinueMaxWidth = 420f;
     const int TallRowCount = 6;
     const int NumberKeys = 9;               // keys 1 to 9 pick an option directly
 
@@ -228,6 +224,7 @@ public class DialogueSkin : MonoBehaviour
         line.lineSpacing = 8f;
         line.enableAutoSizing = true;
         line.fontSizeMax = 34f;
+        line.fontSizeMin = 24f;   // one floor for every line, so a line keeps its size when options appear
         line.overflowMode = TextOverflowModes.Ellipsis;
         var lineRect = line.rectTransform;
         lineRect.anchorMin = Vector2.zero;
@@ -239,8 +236,10 @@ public class DialogueSkin : MonoBehaviour
     {
         var options = manager.OptionsPanel;
         options.SetParent(panel, false);
-        options.anchorMin = options.anchorMax = options.pivot = new Vector2(1f, 0f);
-        options.anchoredPosition = new Vector2(-Inset, RowsBottom);
+        // Pinned where the option column starts, so a Continue prompt sits where the first option would.
+        options.anchorMin = options.anchorMax = new Vector2(1f, 0f);
+        options.pivot = Vector2.zero;
+        options.anchoredPosition = new Vector2(-Inset - ChoiceWidth, RowsBottom);
 
         // The panel is sized to fit its rows exactly (LateUpdate), so expanding gives each row the row height.
         rowLayout = options.GetComponent<VerticalLayoutGroup>();
@@ -377,9 +376,11 @@ public class DialogueSkin : MonoBehaviour
         panelShadow.rectTransform.offsetMax = panel.offsetMax + Vector2.one * PanelShadow;
         panelShadow.color = UIBuild.WithAlpha(UIBuild.Frame, PanelShadowAlpha * alpha);
 
-        float rowsWidth = LayOutRows(choice);
+        LayOutRows(choice);
+        // The manager gives no notice that options are coming, so every line is laid out beside the full
+        // option column. A finished line then never re-wraps when its buttons appear.
         bool pictured = manager.NpcIcon.sprite != null && manager.NpcIcon.sprite != manager.BlankSprite;
-        LayOutText(pictured ? TextLeft : Inset, width - Inset - rowsWidth - ColumnGap, choice);
+        LayOutText(pictured ? TextLeft : Inset, width - Inset - ChoiceWidth - ColumnGap);
         ShowSpeaker(pictured);
 
         mugshotGroup.alpha = alpha * speakerAlpha;
@@ -407,23 +408,18 @@ public class DialogueSkin : MonoBehaviour
         }
     }
 
-    /// <summary>Sizes the button column for this node and returns its width.</summary>
-    float LayOutRows(bool choice)
+    /// <summary>Sizes the button column for this node: options fill it, a Continue or End prompt keeps its own width.</summary>
+    void LayOutRows(bool choice)
     {
         bool many = rows.Count > 4;
         float rowHeight = many ? 40f : 48f;
         rowLayout.spacing = many ? 4f : 5f;
         float rowsHeight = rows.Count * rowHeight + Mathf.Max(0, rows.Count - 1) * rowLayout.spacing;
-
-        // While a line types there are no buttons yet, and the manager does not say which kind are coming.
-        // Reserving the Continue width then means a plain line never re-wraps when its prompt appears.
-        float rowsWidth = choice ? ChoiceWidth
-            : Mathf.Clamp(rows.Count > 0 ? rows[0].PreferredWidth : 0f, ContinueMinWidth, ContinueMaxWidth);
+        float rowsWidth = choice ? ChoiceWidth : rows.Count > 0 ? rows[0].PreferredWidth : 0f;
         manager.OptionsPanel.sizeDelta = new Vector2(rowsWidth, rowsHeight);
-        return rowsWidth;
     }
 
-    void LayOutText(float left, float right, bool choice)
+    void LayOutText(float left, float right)
     {
         var name = manager.NameText.rectTransform;
         name.anchoredPosition = new Vector2(left, -NameTop);
@@ -433,7 +429,6 @@ public class DialogueSkin : MonoBehaviour
         var line = manager.DialogueText;
         line.rectTransform.offsetMin = new Vector2(left, TextBottom);
         line.rectTransform.offsetMax = new Vector2(right, -TextTop);
-        line.fontSizeMin = choice ? ChoiceMinSize : SpeechMinSize;
         if (line.font != UIBuild.Fonts.Reading) line.font = UIBuild.Fonts.Reading;   // the manager resets the font every line
     }
 
@@ -459,7 +454,7 @@ public class DialogueSkin : MonoBehaviour
     {
         var line = manager.DialogueText;
         // Until the line has typed out, the last node's buttons may still be on screen (Destroy is deferred),
-        // so the column could be laid out for the wrong kind of buttons.
+        // and six or more of them would make the panel, and so the text box, taller than this line's.
         if (line.maxVisibleCharacters < line.text.Length) return;
         float width = line.rectTransform.rect.width;
         if (line.text == auditedLine && Mathf.Approximately(width, auditedWidth)) return;
