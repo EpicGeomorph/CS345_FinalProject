@@ -3,7 +3,6 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // The ending of the game: the verdict as the front page of The Dirt Digger, the paper Leonardo wrote for
@@ -19,7 +18,9 @@ public class CaseClosedScreen : MonoBehaviour
     const int SortingOrder = 90;            // over every game screen and the pause menu (80), under the scene fade (100)
     const string FirstScene = "Tutorial";
     const string ReopenScene = "Level_1_5";
+    const string JoeSheet = "Sprites/Mechanic";        // in Resources, since the ending plays in Level 3, where neither man is
     const string JoeSprite = "Mechanic_0";
+    const string SalSheet = "Sprites/captainimage";
     const string SalSprite = "captainimage_0";
 
     // Everything but the blackout is laid out for a 1080-tall canvas and shrinks to fit a shorter one (ultrawide).
@@ -142,9 +143,6 @@ public class CaseClosedScreen : MonoBehaviour
 
     const string Truth = "Across town, Joe pays for his mother's medicine.\nIn cash.";
 
-    // Joe's and Sal's sprites, kept from the scene they stand in (Level 2): the ending plays in Level 3, where neither is.
-    static Sprite joe;
-    static Sprite sal;
     static CaseClosedScreen showing;
 
     CanvasGroup blackout;
@@ -165,25 +163,6 @@ public class CaseClosedScreen : MonoBehaviour
     {
         if (IsShowing) return;
         showing = new GameObject("CaseClosedScreen").AddComponent<CaseClosedScreen>();
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Bootstrap()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-        SceneManager.sceneLoaded += OnSceneLoaded;
-        OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
-    }
-
-    static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        if (mode != LoadSceneMode.Single || (joe != null && sal != null)) return;
-        foreach (var renderer in FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (renderer.sprite == null) continue;
-            if (renderer.sprite.name == JoeSprite) joe = renderer.sprite;
-            else if (renderer.sprite.name == SalSprite) sal = renderer.sprite;
-        }
     }
 
     void Start()
@@ -217,7 +196,8 @@ public class CaseClosedScreen : MonoBehaviour
         fit.SetParent(transform, false);
         UIBuild.Stretch(fit);
 
-        BuildFrontPage(Accusation.WrongMan ? WrongMan : Convicted, Accusation.WrongMan ? sal : joe);
+        var photo = Accusation.WrongMan ? UIBuild.SheetSprite(SalSheet, SalSprite) : UIBuild.SheetSprite(JoeSheet, JoeSprite);
+        BuildFrontPage(Accusation.WrongMan ? WrongMan : Convicted, photo);
 
         truth = UIBuild.Text("Truth", fit, Truth, 44, UIBuild.Paper, FontStyles.Italic);
         UIBuild.Place(truth.rectTransform, TruthPosition, TruthSize);

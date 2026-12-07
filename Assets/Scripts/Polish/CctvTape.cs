@@ -91,9 +91,9 @@ public class CctvTape : MonoBehaviour
 
     public static bool IsPlaying => playing != null;
 
-    static Sprite Car => car != null ? car : car = FromSheet(CarSheet, CarSprite);
+    static Sprite Car => car != null ? car : car = UIBuild.SheetSprite(CarSheet, CarSprite);
 
-    static Sprite Wreck => wreck != null ? wreck : wreck = FromSheet(WreckSheet, WreckSprite);
+    static Sprite Wreck => wreck != null ? wreck : wreck = UIBuild.SheetSprite(WreckSheet, WreckSprite);
 
     float Step => paused ? 0f : Time.unscaledDeltaTime;   // the tape's own clock, which stops while paused
 
@@ -127,15 +127,6 @@ public class CctvTape : MonoBehaviour
             }
         }
         if (scene.name == IntroScene) Play(true);
-    }
-
-    static Sprite FromSheet(string sheet, string spriteName)
-    {
-        foreach (var sprite in Resources.LoadAll<Sprite>(sheet))
-        {
-            if (sprite.name == spriteName) return sprite;
-        }
-        throw new MissingReferenceException($"No sprite '{spriteName}' in Resources/{sheet}.");
     }
 
     static void Play(bool intro)

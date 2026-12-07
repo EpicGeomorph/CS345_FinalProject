@@ -98,6 +98,16 @@ public static class UIBuild
         image.color = desaturate != null ? Color.white : DesaturateTint;
     }
 
+    /// <summary>One sprite of a sliced sheet in a Resources folder, so any scene can show it.</summary>
+    public static Sprite SheetSprite(string sheet, string spriteName)
+    {
+        foreach (var sprite in Resources.LoadAll<Sprite>(sheet))
+        {
+            if (sprite.name == spriteName) return sprite;
+        }
+        throw new MissingReferenceException($"No sprite '{spriteName}' in Resources/{sheet}.");
+    }
+
     /// <summary>The same colour at a different opacity.</summary>
     public static Color WithAlpha(Color color, float alpha)
     {

@@ -9,14 +9,15 @@ public static class Testimony
     public const string SalStatement = "SalStatement";
     public const string WaiterTip = "WaiterTip";
 
-    // Key, card title, the speaker's sprite in the scene, and the quote, word for word from the conversation.
-    static readonly (string key, string title, string portrait, string quote)[] Statements =
+    // Key, card title, the speaker's sprite (sheet in Resources, then sprite), and the quote, word for word from
+    // the conversation.
+    static readonly (string key, string title, string sheet, string portrait, string quote)[] Statements =
     {
-        (JoeConfession, "Joe's Confession", "Mechanic_0",
+        (JoeConfession, "Joe's Confession", "Sprites/Mechanic", "Mechanic_0",
             "Ok, Ok, Fine! I was the one who cut the brake lines! They gave me a lot of money. Money I really needed."),
-        (SalStatement, "Sal's Statement", "captainimage_0",
+        (SalStatement, "Sal's Statement", "Sprites/captainimage", "captainimage_0",
             "We had a disagreement about the price. That's all I'm saying without a lawyer."),
-        (WaiterTip, "Waiter's Tip", "Waiter_0",
+        (WaiterTip, "Waiter's Tip", "Sprites/Waiter", "Waiter_0",
             "One of them said, \"The rat's been asking too many questions. The boss wanted him squished.\""),
     };
 
@@ -26,7 +27,8 @@ public static class Testimony
         foreach (var statement in Statements)
         {
             if (statement.key != key) continue;
-            CaseBoard.Pin(key, statement.title, Portrait(statement.portrait), statement.quote, null, chapter);
+            var portrait = UIBuild.SheetSprite(statement.sheet, statement.portrait);
+            CaseBoard.Pin(key, statement.title, portrait, statement.quote, null, chapter);
             return;
         }
         throw new System.ArgumentException($"No testimony called '{key}'.", nameof(key));
@@ -40,14 +42,5 @@ public static class Testimony
             if (statement.key == key) return true;
         }
         return false;
-    }
-
-    static Sprite Portrait(string spriteName)
-    {
-        foreach (var renderer in Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (renderer.sprite != null && renderer.sprite.name == spriteName) return renderer.sprite;
-        }
-        return null; // the card shows a blank photo
     }
 }
