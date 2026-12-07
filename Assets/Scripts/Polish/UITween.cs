@@ -7,6 +7,12 @@ using UnityEngine;
 // return 0-1 progress, and can be handed to Run, Move, Scale and Rotate.
 public static class UITween
 {
+    // The longest frame a tween counts. A scene load stalls one frame for most of a second; counted in full,
+    // that frame would finish the fade, iris or title that opens the new scene before it is ever drawn.
+    const float MaxStep = 0.05f;
+
+    static float Step => Mathf.Min(Time.unscaledDeltaTime, MaxStep);
+
     public static float EaseOutCubic(float t) => 1f - Mathf.Pow(1f - t, 3f);
 
     public static float EaseInCubic(float t) => t * t * t;
@@ -26,7 +32,7 @@ public static class UITween
     /// <summary>Calls apply with eased progress every frame for the given time, ending on exactly 1.</summary>
     public static IEnumerator Run(float seconds, Func<float, float> ease, Action<float> apply)
     {
-        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / seconds)
+        for (float t = 0f; t < 1f; t += Step / seconds)
         {
             apply(ease(t));
             yield return null;
@@ -57,7 +63,7 @@ public static class UITween
     public static IEnumerator Fade(CanvasGroup group, float target, float seconds)
     {
         float start = group.alpha;
-        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / seconds)
+        for (float t = 0f; t < 1f; t += Step / seconds)
         {
             group.alpha = Mathf.Lerp(start, target, Mathf.SmoothStep(0f, 1f, t));
             yield return null;
@@ -67,7 +73,7 @@ public static class UITween
 
     public static IEnumerator Wait(float seconds)
     {
-        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < seconds; t += Step)
         {
             yield return null;
         }
