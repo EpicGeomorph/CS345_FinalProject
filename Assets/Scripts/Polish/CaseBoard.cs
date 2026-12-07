@@ -219,15 +219,15 @@ public class CaseBoard : MonoBehaviour
         Pin(item.ItemKey, item.title, picture, item.description, null);
     }
 
-    /// <summary>Pins evidence to the board (once) and shows a short "pinned" note. Detail shows while the card is
-    /// hovered. Open, if given, gets a PLAY button on the card.</summary>
-    public static void Pin(string key, string title, Sprite picture, string detail, UnityAction open)
+    /// <summary>Pins evidence to the board (once) and, if announced, shows a short "pinned" note. Detail shows while
+    /// the card is hovered. Open, if given, gets a PLAY button on the card.</summary>
+    public static void Pin(string key, string title, Sprite picture, string detail, UnityAction open, bool announce = true)
     {
         if (instance == null || IsPinned(key)) return;
         var theory = CaseTheory.Current;
         bool wasReady = Ready(theory);
         pinned.Add(new Evidence(key, title, picture, detail, SceneManager.GetActiveScene().name, open));
-        Toast.Show(title, picture, Testimony.IsStatement(key), !wasReady && Ready(theory));
+        if (announce) Toast.Show(title, picture, Testimony.IsStatement(key), !wasReady && Ready(theory));
     }
 
     public static bool IsPinned(string key) => IndexOf(key) >= 0;
@@ -314,6 +314,10 @@ public class CaseBoard : MonoBehaviour
         }
         else
         {
+            // Chapter select can open Level 3 without Level 2, where the mechanic's statement its theory needs is
+            // pinned. It goes on quietly (a cold start is no discovery) and before the starting board is saved.
+            var statement = Accusation.WrongMan ? Testimony.SalStatement : Testimony.JoeConfession;
+            if (scene.name == "Level_3") Testimony.Pin(statement, announce: false);
             levelStarts.Add((scene.name, new List<Evidence>(pinned)));
         }
         seenCount = Mathf.Min(seenCount, pinned.Count); // cards pinned again after the board was cut back are new again

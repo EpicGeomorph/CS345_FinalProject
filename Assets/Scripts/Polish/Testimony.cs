@@ -1,8 +1,8 @@
 using UnityEngine;
 
 // What people admit in conversation, pinned to the case board as evidence alongside the items.
-// Level2Handler pins these when the conversations reach them; the speaker's sprite is the card's picture,
-// and their own words from the conversation are its quote.
+// Level2Handler pins these when the conversations reach them (the case board pins the mechanic's when chapter
+// select skips Level 2); the speaker's sprite is the card's picture, and their own words are its quote.
 public static class Testimony
 {
     public const string JoeConfession = "JoeConfession";
@@ -20,12 +20,12 @@ public static class Testimony
             "One of them said, \"The rat's been asking too many questions. The boss wanted him squished.\""),
     };
 
-    public static void Pin(string key)
+    public static void Pin(string key, bool announce = true)
     {
         foreach (var statement in Statements)
         {
             if (statement.key != key) continue;
-            CaseBoard.Pin(key, statement.title, Portrait(statement.portrait), statement.quote, null);
+            CaseBoard.Pin(key, statement.title, Portrait(statement.portrait), statement.quote, null, announce);
             return;
         }
         throw new System.ArgumentException($"No testimony called '{key}'.", nameof(key));
