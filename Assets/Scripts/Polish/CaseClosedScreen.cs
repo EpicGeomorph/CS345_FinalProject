@@ -7,8 +7,9 @@ using UnityEngine.UI;
 
 // The ending of the game: the verdict as the front page of The Dirt Digger, the paper Leonardo wrote for
 // (Design/UI_Spec.md, 4.12). Levelhandler.NextLevel() calls CaseClosedScreen.Show() after Level_3. Builds its own
-// UI in code, so nothing needs to be added to the scene. The page spins in out of the dark and lands; which page
-// prints depends on the garage the player accused (Accusation):
+// UI in code, so nothing needs to be added to the scene. The page spins in out of the dark over the rumble of the
+// presses and lands, and the stamp comes down with a thud. Which page prints depends on the garage the player
+// accused (Accusation):
 //   Joe's: Lombardi is convicted and Leonardo's story finally runs. CASE CLOSED slams onto the page's corner,
 //          then Play Again / Quit.
 //   Sal's: an innocent man is jailed and Lombardi walks. The page goes, CASE CLOSED / THE WRONG MAN slams down
@@ -336,6 +337,7 @@ public class CaseClosedScreen : MonoBehaviour
 
         fit.localScale = Vector3.one * Mathf.Min(1f, ((RectTransform)transform).rect.height / LayoutHeight);   // the canvas has its size by now
         page.alpha = 1f;
+        Sfx.Play(Sfx.Cue.PressRumble);   // the presses run as the front page spins in
         yield return UITween.Run(SpinSeconds, UITween.EaseOutCubic, k =>
         {
             sheet.localScale = Vector3.one * Mathf.Lerp(SpinStartScale, 1f, k);
@@ -371,6 +373,7 @@ public class CaseClosedScreen : MonoBehaviour
             rect.localScale = Vector3.one * Mathf.Lerp(SlamScale, 1f, k);
             stamp.alpha = k * StampAlpha;
         });
+        Sfx.Play(Sfx.Cue.StampThud);
         yield return UITween.Run(SettleSeconds, t => t,
             k => rect.localScale = Vector3.one * Mathf.Lerp(1f, SettlePeak, Mathf.Sin(k * Mathf.PI)));
     }
@@ -389,7 +392,7 @@ public class CaseClosedScreen : MonoBehaviour
     {
         var row = UIBuild.Row(label, parent, ButtonSize, ButtonFontSize, () => Select(index), () =>
         {
-            sfx.PlayOneShot(clickSound, ClickVolume);
+            sfx.PlayOneShot(clickSound, ClickVolume * GameSettings.EffectsVolume);
             onClick();
         }, centred: true);
         var rect = (RectTransform)row.transform;
@@ -401,7 +404,7 @@ public class CaseClosedScreen : MonoBehaviour
     void Select(int index)
     {
         if (rows[index].Selected) return;
-        sfx.PlayOneShot(hoverSound, HoverVolume);
+        sfx.PlayOneShot(hoverSound, HoverVolume * GameSettings.EffectsVolume);
         for (int i = 0; i < rows.Length; i++) rows[i].Selected = i == index;
     }
 }

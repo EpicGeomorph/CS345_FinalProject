@@ -11,8 +11,11 @@ using UnityEngine.UI;
 // also plays in a chapter started from the main menu, where Chapter 1's street was never loaded.
 // The headlight glare hides the car's damage until the impact, and its tail lights stay dim the whole
 // way: the driver never braked.
-// On a replay, Space pauses the tape. Paused while the wreck sits under the lamp, E enhances the frame to
-// show the car's real plate, which is pinned to the board: the plate on the wreck was swapped after the crash.
+// The tape is heard too: it clunks into the deck, hisses and hums under the picture, and the car's engine climbs
+// from far off until its tyres scream through the swerve and it hits the post; static fills the gaps where the
+// picture is snow.
+// On a replay, Space pauses the tape and its sounds. Paused while the wreck sits under the lamp, E enhances the
+// frame to show the car's real plate, which is pinned to the board: the plate on the wreck was swapped after the crash.
 public class CctvTape : MonoBehaviour
 {
     const string IntroScene = "Level_1";
@@ -41,6 +44,7 @@ public class CctvTape : MonoBehaviour
     static readonly Color Tint = new Color(0.78f, 0.86f, 0.78f);      // CCTV green-grey
 
     const float DriveSeconds = 3.2f;
+    const float ScreechSeconds = 1.1f;                                  // the tyres scream for the end of the drive, until the impact
     const float GrainAlpha = 0.14f, StaticAlpha = 0.85f;
     const float StartClock = 2 * 3600 + 13 * 60 + 38;                  // 02:13:38 AM, the night of the crash
     const float BlinkSeconds = 1f;                                      // REC shows this long, then hides as long
@@ -88,6 +92,13 @@ public class CctvTape : MonoBehaviour
     GameObject rec;
     TextMeshProUGUI timestamp;
     TextMeshProUGUI pauseNote;
+    AudioSource bed;       // hiss and hum the whole time, fading with the picture
+    float bedVolume;
+    AudioSource engine;
+    AudioSource screech;
+    AudioSource crash;
+    AudioSource snow;
+    AudioSource[] footageSounds;   // the sounds that hold with the frame while the tape is paused
 
     public static bool IsPlaying => playing != null;
 
@@ -140,6 +151,9 @@ public class CctvTape : MonoBehaviour
     {
         if (intro) PlayerControl.Freeze(true);
         Build();
+        BuildSounds();
+        Sfx.Play(Sfx.Cue.TapeInsert);
+        bed.Play();
         yield return Footage();
         yield return Close();
     }
@@ -151,6 +165,7 @@ public class CctvTape : MonoBehaviour
 
     void Update()
     {
+        bed.volume = bedVolume * group.alpha;
         clock += Step;
         if ((int)clock != shownSecond)
         {
@@ -181,6 +196,11 @@ public class CctvTape : MonoBehaviour
         pauseNote.enabled = paused;
         pauseNote.text = readable ? "PAUSED      E  ENHANCE" : "PAUSED      TOO DARK TO READ THE PLATE";
         enhanced.gameObject.SetActive(false);
+        foreach (var sound in footageSounds)
+        {
+            if (paused) sound.Pause();
+            else sound.UnPause();
+        }
     }
 
     void Enhance()
@@ -202,8 +222,15 @@ public class CctvTape : MonoBehaviour
         yield return Wait(1f);                     // the empty street
         float carWidth = Width(Car, CarHeight);
         float impactX = LampX - carWidth * 0.45f;
+        bool skidding = false;
+        engine.Play();
         for (float t = 0f; t < DriveSeconds; t += Step)
         {
+            if (!skidding && t >= DriveSeconds - ScreechSeconds)
+            {
+                skidding = true;
+                screech.Play();
+            }
             float p = t / DriveSeconds;
             float swerve = Mathf.Sin(t * 9f) * 10f * p;   // fighting the wheel
             carRect.anchoredPosition = new Vector2(Mathf.Lerp(CarStartX, impactX, p * p), LaneY + swerve); // speeding up, never slowing
@@ -213,6 +240,9 @@ public class CctvTape : MonoBehaviour
         carRect.anchoredPosition = new Vector2(impactX, LaneY);
         carRect.localRotation = Quaternion.Euler(0, 0, ImpactTilt);
         headlights.enabled = false;
+        engine.Stop();
+        screech.Stop();
+        crash.Play();
         lampImage.sprite = Wreck;
         lampImage.rectTransform.pivot = WreckPivot;
         lampImage.rectTransform.sizeDelta = new Vector2(Width(Wreck, LampHeight), LampHeight);
@@ -233,6 +263,7 @@ public class CctvTape : MonoBehaviour
     IEnumerator Close()
     {
         closing = true;
+        foreach (var sound in footageSounds) sound.Stop();   // a skipped tape cuts off mid-drive; the hiss fades with the picture
         enhanced.gameObject.SetActive(false);   // its 80% black sits over the feed and would swallow the flash
         yield return UITween.Run(CloseFlashSeconds, t => t, k => flash.color = UIBuild.WithAlpha(UIBuild.Paper, CloseFlashAlpha * (1f - k)));
         yield return UITween.Fade(group, 0f, 0.4f);
@@ -247,7 +278,9 @@ public class CctvTape : MonoBehaviour
     IEnumerator Static(float seconds)
     {
         grain.color = new Color(1f, 1f, 1f, StaticAlpha);
+        snow.Play();
         yield return Wait(seconds);
+        snow.Stop();
         grain.color = new Color(1f, 1f, 1f, GrainAlpha);
     }
 
@@ -293,6 +326,17 @@ public class CctvTape : MonoBehaviour
         pauseNote = Label("Paused", "", TextAlignmentOptions.Center);
         pauseNote.rectTransform.anchoredPosition = PauseNotePosition;
         pauseNote.enabled = false;
+    }
+
+    void BuildSounds()
+    {
+        bed = Sfx.Source(gameObject, Sfx.Cue.TapeBed, loop: true);
+        bedVolume = bed.volume;
+        engine = Sfx.Source(gameObject, Sfx.Cue.TapeEngine, loop: false);
+        screech = Sfx.Source(gameObject, Sfx.Cue.TapeScreech, loop: false);
+        crash = Sfx.Source(gameObject, Sfx.Cue.TapeCrash, loop: false);
+        snow = Sfx.Source(gameObject, Sfx.Cue.TapeStatic, loop: true);
+        footageSounds = new[] { engine, screech, crash, snow };
     }
 
     /// <summary>REC in the top-right corner behind an oxblood dot, the one red thing on the HUD; it blinks while the tape runs.</summary>
