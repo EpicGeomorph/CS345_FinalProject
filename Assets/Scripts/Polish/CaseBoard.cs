@@ -93,6 +93,7 @@ public partial class CaseBoard : MonoBehaviour
     AudioClip solvedSound;
     float fit = 1f;
     int laidOutCount;   // how many pieces of evidence were pinned when the file was last laid out
+    int tagsShown;      // how many the evidence page has shown since the file opened
     bool open;
 
     public static bool IsOpen => instance != null && instance.open;
@@ -245,6 +246,7 @@ public partial class CaseBoard : MonoBehaviour
         theoryOpened = false;
         StopSolve();
         feedback = "";
+        chosenClaim = -1;
     }
 
     void Update()
@@ -272,6 +274,7 @@ public partial class CaseBoard : MonoBehaviour
         if (open)
         {
             FitToScreen();
+            tagsShown = seenCount;
             ChooseOpeningPage();
             LayOut();
             float startAlpha = group.alpha;
@@ -283,7 +286,7 @@ public partial class CaseBoard : MonoBehaviour
         }
         else
         {
-            seenCount = laidOutCount;   // evidence pinned since the last layout was never seen, so it stays NEW
+            seenCount = tagsShown;   // evidence the evidence page never showed stays NEW
             fadeRoutine = StartCoroutine(UITween.Fade(group, 0f, CloseSeconds));
         }
     }

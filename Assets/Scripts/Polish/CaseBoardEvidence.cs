@@ -37,7 +37,7 @@ public partial class CaseBoard
     static readonly Vector2 NamePosition = new Vector2(0, -64);
     static readonly Vector2 NameSize = new Vector2(132, 44);
     static readonly Vector2 NewChipSize = new Vector2(48, 20);
-    static readonly Vector2 NewChipPosition = new Vector2(46, 78);
+    static readonly Vector2 NewChipPosition = new Vector2(38, 70);   // clear of the cut corner even when turned
     const float NewChipTilt = 8f;
     static readonly float[] TagTilt = { -1.5f, 1f, -0.5f, 1.5f, -1f, 0.5f, 1.2f, -1.2f };
     static readonly Color EyeletColor = Color.Lerp(UIBuild.AgedPaper, UIBuild.FadedInk, 0.3f);
@@ -112,6 +112,7 @@ public partial class CaseBoard
             Tag(shown[i], centre, TagTilt[i % TagTilt.Length], scale);
         }
         Detail(pinned[IndexOf(selected)]);
+        tagsShown = pinned.Count;
     }
 
     /// <summary>ALL, OBJECTS, DOCUMENTS and STATEMENTS along the top row, each with its count; the chosen one is ink
