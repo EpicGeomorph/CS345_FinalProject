@@ -151,14 +151,14 @@ public partial class CaseBoard
     void FilterClicked(int tab)
     {
         filter = tab;
-        audioSource.PlayOneShot(clickSound);
+        Sfx.Play(Sfx.Cue.TagSelect);
         LayOut();
     }
 
     void TagClicked(string key)
     {
         selected = key;
-        audioSource.PlayOneShot(clickSound);
+        Sfx.Play(Sfx.Cue.TagSelect);
         LayOut();
     }
 

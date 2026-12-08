@@ -246,9 +246,10 @@ public partial class CaseBoard
 
     void BlankClicked(int claim)
     {
-        if (CaseTheory.Current.placed[claim] != null) CaseTheory.Remove(claim);
+        bool held = CaseTheory.Current.placed[claim] != null;
+        if (held) CaseTheory.Remove(claim);
         chosenClaim = claim;
-        audioSource.PlayOneShot(clickSound);
+        Sfx.Play(held ? Sfx.Cue.WordPlace : Sfx.Cue.TagSelect);
         LayOut();
     }
 
@@ -256,7 +257,7 @@ public partial class CaseBoard
     {
         CaseTheory.Place(chosenClaim, word);
         chosenClaim = -1;   // the next layout chooses the first empty blank
-        audioSource.PlayOneShot(clickSound);
+        Sfx.Play(Sfx.Cue.WordPlace);
         LayOut();
     }
 
@@ -264,7 +265,7 @@ public partial class CaseBoard
     {
         var theory = CaseTheory.Current;
         var (wrong, hint) = CaseTheory.Check();
-        audioSource.PlayOneShot(clickSound);
+        Sfx.Play(theory.solved ? Sfx.Cue.ChoiceSelect : Sfx.Cue.TheoryWrong);
         if (theory.solved)
         {
             feedback = "";
@@ -317,7 +318,7 @@ public partial class CaseBoard
             stampRect.localScale = Vector3.one * Mathf.Lerp(SlamScale, 1f, k);
             stamp.alpha = k * StampAlpha;
         });
-        audioSource.PlayOneShot(solvedSound);
+        Sfx.Play(Sfx.Cue.TheoryConfirmed);
         yield return UITween.Run(SettleSeconds, t => t, k =>
         {
             stampRect.localScale = Vector3.one * Mathf.Lerp(1f, SettlePeak, Mathf.Sin(k * Mathf.PI));

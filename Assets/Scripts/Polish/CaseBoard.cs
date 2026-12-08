@@ -88,9 +88,7 @@ public partial class CaseBoard : MonoBehaviour
     TextMeshProUGUI caseLine;
     Coroutine fadeRoutine;
     AudioSource audioSource;
-    AudioClip clickSound;
     AudioClip hoverSound;
-    AudioClip solvedSound;
     float fit = 1f;
     int laidOutCount;   // how many pieces of evidence were pinned when the file was last laid out
     int tagsShown;      // how many the evidence page has shown since the file opened
@@ -136,7 +134,11 @@ public partial class CaseBoard : MonoBehaviour
         bool wasReady = Ready(theory);
         var evidence = new Evidence(key, title, picture, detail, open, CaseNotes.For(key));
         pinned.Add(evidence);
-        if (chapter == null) Toast.Show(title, picture, evidence.IsStatement, !wasReady && Ready(theory));
+        if (chapter == null)
+        {
+            Sfx.Play(Sfx.Cue.ClueFound);
+            Toast.Show(title, picture, evidence.IsStatement, !wasReady && Ready(theory));
+        }
     }
 
     public static bool IsPinned(string key) => IndexOf(key) >= 0;
@@ -189,9 +191,7 @@ public partial class CaseBoard : MonoBehaviour
     {
         UIBuild.OverlayCanvas(gameObject, 45, clickable: true); // over the "E" prompt (40), under Inspect (50)
         audioSource = gameObject.AddComponent<AudioSource>();
-        clickSound = Resources.Load<AudioClip>("Audio/UIClick");
         hoverSound = Resources.Load<AudioClip>("Audio/UIHover");
-        solvedSound = Resources.Load<AudioClip>("Audio/InspectSparkle");
         BuildFile();
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
@@ -270,6 +270,7 @@ public partial class CaseBoard : MonoBehaviour
         open = value;
         group.blocksRaycasts = open; // stops clicks reaching the inventory behind the file
         PlayerControl.Freeze(open);
+        Sfx.Play(open ? Sfx.Cue.CaseFileOpen : Sfx.Cue.CaseFileClose);
         if (fadeRoutine != null) StopCoroutine(fadeRoutine);
         if (open)
         {
@@ -411,13 +412,13 @@ public partial class CaseBoard : MonoBehaviour
     void PageClicked(Page clicked)
     {
         page = clicked;
-        audioSource.PlayOneShot(clickSound);
+        Sfx.Play(Sfx.Cue.PageTurn);
         LayOut();
     }
 
     void Hovered()
     {
-        audioSource.PlayOneShot(hoverSound, HoverVolume);
+        audioSource.PlayOneShot(hoverSound, HoverVolume * GameSettings.EffectsVolume);
     }
 
     /// <summary>Rebuilds the page tabs, the footer and the page showing.</summary>
