@@ -112,14 +112,16 @@ public static class CaseNotes
             new[] { Divil, Lombardi }, new[] { "4KL 792" })),
     };
 
-    /// <summary>The case file's entry for a piece of evidence.</summary>
+    /// <summary>The case file's entry for a piece of evidence. Evidence missing from the table is still filed, as an
+    /// object with nothing written about it, so a new item never drops off the board; it warns so it gets an entry.</summary>
     public static Entry For(string key)
     {
         foreach (var (entryKey, entry) in Entries)
         {
             if (entryKey == key) return entry;
         }
-        throw new System.ArgumentException($"The case file has no entry for '{key}'; add it to CaseNotes.Entries.", nameof(key));
+        Debug.LogWarning($"The case file has no entry for '{key}'; add one to CaseNotes.Entries.");
+        return new Entry(Kind.Object, "", "", new string[0], new string[0]);
     }
 
     /// <summary>A person's portrait, or null for someone without one.</summary>

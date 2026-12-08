@@ -274,7 +274,8 @@ public partial class CaseBoard
         PlaceLeft(title.rectTransform, DetailLeft, TitleY, new Vector2(DetailWidth, 52));
 
         var notes = evidence.notes;
-        var typeLine = Label("Type", content, notes.kind + Separator + notes.found, 15f, UIBuild.FadedInk);
+        string kind = notes.kind.ToString();
+        var typeLine = Label("Type", content, notes.found.Length > 0 ? kind + Separator + notes.found : kind, 15f, UIBuild.FadedInk);
         typeLine.enableAutoSizing = true;
         typeLine.fontSizeMin = 11f;
         typeLine.fontSizeMax = 15f;
