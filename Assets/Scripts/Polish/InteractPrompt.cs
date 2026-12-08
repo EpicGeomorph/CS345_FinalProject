@@ -18,7 +18,7 @@ public class InteractPrompt : MonoBehaviour
     static readonly HashSet<string> Things = new HashSet<string> { "Car", "Victim", "Dead Body", "Cabinet", "Table", "Joe's Mechanic Shop" };
 
     const float AboveArt = 0.35f;           // world units above the top of the sprite
-    const float AboveSpot = 1.6f;           // world units above the conversation spot, when there is no sprite
+    const float AboveSpot = 1.9f;           // world units above the conversation spot, when there is no sprite: clear of the detective's hat
 
     const float KeySize = 44f;
     const float KeyLip = 3f;                // the keycap's bottom lip; the letter sits on the face above it
