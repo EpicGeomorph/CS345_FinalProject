@@ -9,7 +9,8 @@ using UnityEngine.UI;
 //   SceneFader.LoadScene("Level_2")  - where there is a player, an iris closes on them and the next scene opens
 //                                      from the screen centre; elsewhere, a fade through black
 //   SceneFader.Dip(() => ...)        - quick dip to black around an instant change (going through a door)
-// The scene the game starts in fades in from black.
+// The scene the game starts in fades in from black. Closing a scene swishes down and an iris opening swishes up;
+// a dip is silent, since the door going through it makes its own sound.
 public class SceneFader : MonoBehaviour
 {
     const int SortingOrder = 100;           // over everything, the ending (90) and the CCTV tape (85) included
@@ -110,6 +111,7 @@ public class SceneFader : MonoBehaviour
     IEnumerator FadeToScene(string sceneName)
     {
         busy = true;
+        Sfx.Play(Sfx.Cue.IrisClose);
         yield return Fade(1f, FadeOutSeconds);
         iris.gameObject.SetActive(false);   // an iris that was still opening is under the black now
         yield return UITween.Wait(LoadHoldSeconds);
@@ -119,6 +121,7 @@ public class SceneFader : MonoBehaviour
     IEnumerator IrisToScene(string sceneName, Vector3 playerPosition)
     {
         busy = true;
+        Sfx.Play(Sfx.Cue.IrisClose);
         iris.anchoredPosition = OnCanvas(playerPosition);
         if (!iris.gameObject.activeSelf) iris.sizeDelta = Vector2.one * IrisOpenSize; // an iris cut short while opening closes from where it is
         yield return IrisTo(0f, UITween.EaseInCubic);
@@ -133,6 +136,7 @@ public class SceneFader : MonoBehaviour
         black.alpha = 0f;   // the closed iris already covers the screen, whatever a cut-short fade left behind
         black.blocksRaycasts = false;
         iris.anchoredPosition = Vector2.zero;
+        Sfx.Play(Sfx.Cue.IrisOpen);
         yield return IrisTo(IrisOpenSize, UITween.EaseOutCubic);
     }
 

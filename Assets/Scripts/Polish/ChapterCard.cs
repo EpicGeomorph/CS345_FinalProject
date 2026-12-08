@@ -5,9 +5,9 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // A film-style chapter title as each level fades in (Design/UI_Spec.md, 4.8): ink letterbox bars close in,
-// a soft band of smoke darkens the middle of the screen, a small "CHAPTER 2" line and a red rule are drawn, then
+// a soft band of smoke darkens the middle of the screen, a small "CHAPTER 2" line and a brass rule are drawn, then
 // the chapter's name settles into place from wide letter spacing, over the case number. It holds, fades away with
-// the bars and removes itself.
+// the bars and removes itself. A soft whoosh carries the bars in and a low impact lands with the name.
 public class ChapterCard : MonoBehaviour
 {
     /// <summary>Each level's chapter and title, in story order. The case board's heading reads them too.</summary>
@@ -96,7 +96,7 @@ public class ChapterCard : MonoBehaviour
         UIBuild.Place(label.rectTransform, new Vector2(0, LabelY), new Vector2(TitleSize.x, 36));   // 1.5x the size: Oswald's line is tall
         label.alpha = 0f;
 
-        var rule = UIBuild.Panel("Rule", block, UIBuild.Oxblood, raycast: false);
+        var rule = UIBuild.Panel("Rule", block, UIBuild.Brass, raycast: false);
         UIBuild.Place(rule, new Vector2(0, RuleY), new Vector2(0, RuleSize.y));   // centre pivot, so it draws out from the middle
 
         // Anton's line is taller than this box. That is fine only because TMP's default overflow draws past the
@@ -112,6 +112,7 @@ public class ChapterCard : MonoBehaviour
 
         while (CctvTape.IsPlaying) yield return null; // Chapter 1 opens on the CCTV tape; the title follows it
         yield return UITween.Wait(StartDelay);
+        Sfx.Play(Sfx.Cue.ChapterWhoosh);   // swells through the bars and the rule, peaking as the name comes in
         yield return UITween.Run(BarSeconds, UITween.EaseInOutCubic, k =>
         {
             topBar.sizeDelta = bottomBar.sizeDelta = new Vector2(0, BarHeight * k);
@@ -122,6 +123,7 @@ public class ChapterCard : MonoBehaviour
             rule.sizeDelta = new Vector2(RuleSize.x * k, RuleSize.y);
             label.alpha = k;
         });
+        Sfx.Play(Sfx.Cue.ChapterImpact);
         yield return UITween.Run(TitleSeconds, UITween.EaseOutCubic, k =>
         {
             heading.characterSpacing = Mathf.Lerp(TitleStartSpacing, TitleSpacing, k);
