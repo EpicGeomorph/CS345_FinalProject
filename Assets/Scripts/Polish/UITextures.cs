@@ -16,7 +16,7 @@ public static class UITextures
     static readonly Color Clear = new Color(1f, 1f, 1f, 0f);   // white, so filtering never greys a white edge
 
     static Sprite inkCard, row, shadow, paperGrain, felt, speckle, vignette, verticalFade, horizontalFade;
-    static Sprite irisHole, cone, pin, bracket, keyCap, tick, triangle, dot;
+    static Sprite irisHole, cone, pin, bracket, keyCap, tick, dot;
 
     /// <summary>The ink panel with a 1950s title-card double rule, colours baked in. 9-slice, border 24.</summary>
     public static Sprite InkCard => Get(ref inkCard, () =>
@@ -108,14 +108,14 @@ public static class UITextures
         return new Color(1f, 1f, 1f, (1f - Smoothstep(0.7f, 1f, across)) * (1f - up));
     }));
 
-    /// <summary>A red map pin seen from above, with a rim, a highlight and a small shadow. Colours baked in.</summary>
+    /// <summary>A brass map pin seen from above, with a rim, a highlight and a small shadow. Colours baked in.</summary>
     public static Sprite Pin => Get(ref pin, () =>
     {
         const float radius = 11f;
         var centre = new Vector2(15f, 17f);
         var shadowCentre = centre + new Vector2(2f, -2f);
         var highlight = centre + new Vector2(-0.3f, 0.3f) * radius;
-        var rim = Color.Lerp(UIBuild.Oxblood, Color.black, 0.55f);
+        var rim = Color.Lerp(UIBuild.Brass, Color.black, 0.55f);
         return Build(32, 32, Vector4.zero, TextureWrapMode.Clamp, (x, y) =>
         {
             var p = new Vector2(x + 0.5f, y + 0.5f);
@@ -126,7 +126,7 @@ public static class UITextures
             if (alpha <= 0f) return Clear;
 
             float shine = 0.4f * (1f - Smoothstep(0f, radius * 0.6f, Vector2.Distance(p, highlight)));
-            var head = Color.Lerp(Color.Lerp(UIBuild.Oxblood, Color.white, shine), rim, Mathf.Clamp01(distance - (radius - 1.5f)));
+            var head = Color.Lerp(Color.Lerp(UIBuild.Brass, Color.white, shine), rim, Mathf.Clamp01(distance - (radius - 1.5f)));
             var color = head * (disc / alpha);   // the shadow is black, so it only adds alpha
             color.a = alpha;
             return color;
@@ -153,18 +153,6 @@ public static class UITextures
             var p = new Vector2(x + 0.5f, y + 0.5f);
             float distance = Mathf.Min(SegmentDistance(p, start, corner), SegmentDistance(p, corner, end));
             return new Color(1f, 1f, 1f, Mathf.Clamp01(2.5f - distance));
-        });
-    });
-
-    /// <summary>A triangle pointing down.</summary>
-    public static Sprite Triangle => Get(ref triangle, () =>
-    {
-        Vector2 tip = new Vector2(16f, 7f), right = new Vector2(27f, 25f), left = new Vector2(5f, 25f);   // anticlockwise
-        return Build(32, 32, Vector4.zero, TextureWrapMode.Clamp, (x, y) =>
-        {
-            var p = new Vector2(x + 0.5f, y + 0.5f);
-            float inside = Mathf.Min(InsideDistance(p, tip, right), InsideDistance(p, right, left), InsideDistance(p, left, tip));
-            return new Color(1f, 1f, 1f, Mathf.Clamp01(inside + 0.5f));
         });
     });
 
@@ -246,13 +234,5 @@ public static class UITextures
         Vector2 ab = b - a;
         float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
         return Vector2.Distance(p, a + ab * t);
-    }
-
-    /// <summary>Signed distance of p to the left of the edge from a to b (inside, for an anticlockwise shape).</summary>
-    static float InsideDistance(Vector2 p, Vector2 a, Vector2 b)
-    {
-        Vector2 edge = (b - a).normalized;
-        Vector2 offset = p - a;
-        return edge.x * offset.y - edge.y * offset.x;
     }
 }

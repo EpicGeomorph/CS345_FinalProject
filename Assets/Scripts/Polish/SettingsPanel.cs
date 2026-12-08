@@ -162,7 +162,7 @@ public class SettingsPanel : MonoBehaviour
 
         var heading = UIBuild.Text("Heading", transform, "SETTINGS", UIBuild.Fonts.Display, 44f, UIBuild.Paper, 14f);
         UIBuild.Place(heading.rectTransform, new Vector2(0, HeadingY), HeadingSize);
-        UIBuild.Place(UIBuild.Panel("Rule", transform, UIBuild.Oxblood, raycast: false), new Vector2(0, HeadingRuleY), HeadingRuleSize);
+        UIBuild.Place(UIBuild.Panel("Rule", transform, UIBuild.Brass, raycast: false), new Vector2(0, HeadingRuleY), HeadingRuleSize);
 
         AddBar("Master volume",
             () => Mathf.RoundToInt(GameSettings.MasterVolume * VolumeSteps), steps => GameSettings.MasterVolume = (float)steps / VolumeSteps);
@@ -229,7 +229,7 @@ public class SettingsPanel : MonoBehaviour
         UIBuild.Place(row, new Vector2(0, y), RowSize);
         row.gameObject.AddComponent<PointerEnter>().entered = () => Select(index);
 
-        var lead = UIBuild.Panel("Lead", row, UIBuild.Oxblood, raycast: false);
+        var lead = UIBuild.Panel("Lead", row, UIBuild.Brass, raycast: false);
         lead.anchorMin = lead.anchorMax = lead.pivot = new Vector2(0f, 0.5f);
         lead.anchoredPosition = Vector2.zero;
 
@@ -295,7 +295,7 @@ public class SettingsPanel : MonoBehaviour
         {
             if (setting.bar)
             {
-                setting.cells[i].color = i < value ? UIBuild.Paper : UIBuild.WithAlpha(UIBuild.Paper, UnlitAlpha);
+                setting.cells[i].color = i < value ? UIBuild.Brass : UIBuild.WithAlpha(UIBuild.Paper, UnlitAlpha);
                 continue;
             }
             bool chosen = i == value;

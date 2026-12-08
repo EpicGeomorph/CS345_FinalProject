@@ -105,7 +105,7 @@ public class QuestHud : MonoBehaviour
         block = rect.gameObject.AddComponent<CanvasGroup>();
         block.alpha = 0f;   // shown with the level's first lead
 
-        var barRect = UIBuild.Panel("Bar", rect, UIBuild.Oxblood, raycast: false);
+        var barRect = UIBuild.Panel("Bar", rect, UIBuild.Brass, raycast: false);
         PlaceTopLeft(barRect, BarPosition, BarSize);
         bar = barRect.GetComponent<Image>();
 
@@ -113,9 +113,9 @@ public class QuestHud : MonoBehaviour
         label.alignment = TextAlignmentOptions.MidlineLeft;
         PlaceTopLeft(label.rectTransform, LabelPosition, LabelSize);
 
-        var chipRect = UIBuild.Panel("NewLead", rect, UIBuild.Oxblood, raycast: false);
+        var chipRect = UIBuild.Panel("NewLead", rect, UIBuild.Brass, raycast: false);
         PlaceTopLeft(chipRect, LabelPosition, ChipSize);
-        UIBuild.Stretch(UIBuild.Text("Label", chipRect, "NEW LEAD", UIBuild.Fonts.Label, 16f, UIBuild.Paper, 8f).rectTransform);
+        UIBuild.Stretch(UIBuild.Text("Label", chipRect, "NEW LEAD", UIBuild.Fonts.Label, 16f, UIBuild.Ink, 8f).rectTransform);
         chip = chipRect.gameObject.AddComponent<CanvasGroup>();
         chip.alpha = 0f;
     }
@@ -136,7 +136,7 @@ public class QuestHud : MonoBehaviour
 
         for (int i = 0; i < MaxLines; i++)
         {
-            var strike = UIBuild.Panel("Strike", objective.transform, UIBuild.Oxblood, raycast: false);
+            var strike = UIBuild.Panel("Strike", objective.transform, UIBuild.Brass, raycast: false);
             // Anchored on the objective's pivot (top-left), so a position here is a point in the text's own coordinates.
             strike.anchorMin = strike.anchorMax = new Vector2(0f, 1f);
             strike.pivot = new Vector2(0f, 0.5f);
@@ -162,7 +162,7 @@ public class QuestHud : MonoBehaviour
             yield return UITween.Run(OldTextFadeSeconds, UITween.EaseOutCubic, k =>
             {
                 objective.alpha = 1f - k;
-                foreach (var strike in strikes) strike.color = UIBuild.WithAlpha(UIBuild.Oxblood, 1f - k);
+                foreach (var strike in strikes) strike.color = UIBuild.WithAlpha(UIBuild.Brass, 1f - k);
             });
             foreach (var strike in strikes) strike.gameObject.SetActive(false);
         }
@@ -176,12 +176,12 @@ public class QuestHud : MonoBehaviour
         objective.alpha = 1f;
         var chipShowing = StartCoroutine(ShowChip());
         StartCoroutine(UITween.Run(FlashSeconds, UITween.EaseInOutCubic,
-            k => bar.color = UIBuild.WithAlpha(UIBuild.Oxblood, Mathf.Lerp(1f, FlashLowAlpha, Mathf.Sin(k * Mathf.PI)))));
+            k => bar.color = UIBuild.WithAlpha(UIBuild.Brass, Mathf.Lerp(1f, FlashLowAlpha, Mathf.Sin(k * Mathf.PI)))));
         yield return TypeIn();
         yield return chipShowing;
     }
 
-    /// <summary>Draws an oxblood line through each line of the old objective, left to right.</summary>
+    /// <summary>Draws a brass line through each line of the old objective, left to right.</summary>
     IEnumerator StrikeThrough()
     {
         objective.ForceMeshUpdate();
@@ -192,7 +192,7 @@ public class QuestHud : MonoBehaviour
         {
             var line = info.lineInfo[i];
             var strike = strikes[i];
-            strike.color = UIBuild.Oxblood;
+            strike.color = UIBuild.Brass;
             strike.rectTransform.anchoredPosition = new Vector2(line.lineExtents.min.x, Mathf.Lerp(line.baseline, line.ascender, StrikeRise));
             strike.rectTransform.sizeDelta = new Vector2(0f, StrikeHeight);
             strike.gameObject.SetActive(true);
