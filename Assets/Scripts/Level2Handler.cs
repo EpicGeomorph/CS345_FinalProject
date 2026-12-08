@@ -15,6 +15,7 @@ public class Level2Handler : MonoBehaviour
     public GameObject sal;
     public ConversationStarter joe_chat;
     public ConversationStarter sal_chat;
+    public ConversationStarter joe_return_chat;   // "You again?": Joe once the detective has walked out on him
     public Transform joes_door;
     public Transform sals_door;
     public GameObject final_chat;
@@ -53,6 +54,14 @@ public class Level2Handler : MonoBehaviour
 
         quest_text.text = "Go to " + Accusation.Garage;
         enter_m.transform.position = (Accusation.WrongMan ? sals_door : joes_door).position;
+    }
+
+    // "Fine. I'll be back." before Joe broke: from now on he greets the detective with the return chat.
+    public void PutOffJoe()
+    {
+        joe_return_chat.transform.position = joe_chat.transform.position;
+        Destroy(joe_chat.gameObject);
+        joe_chat = joe_return_chat;
     }
 
     public void GotMechanicConfession() => TookStatement(joe_chat, Testimony.JoeConfession);
