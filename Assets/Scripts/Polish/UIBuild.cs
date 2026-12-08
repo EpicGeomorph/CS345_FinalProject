@@ -8,7 +8,8 @@ using UnityEngine.UI;
 // fonts every screen draws with (Design/UI_Spec.md, sections 2 and 3).
 public static class UIBuild
 {
-    // Ink panels carry reading text, paper carries objects, and oxblood is the only accent.
+    // Ink panels carry reading text, paper carries objects, and brass is the only accent. Oxblood is kept for
+    // stamps (CONFIRMED, CASE CLOSED), and pen ink for the detective's handwriting on paper.
     public static readonly Color InkPanel = new Color32(0x12, 0x11, 0x10, 0xFF);
     public static readonly Color Soot = new Color32(0x1C, 0x1A, 0x18, 0xFF);
     public static readonly Color Lift = new Color32(0x2C, 0x29, 0x25, 0xFF);
@@ -17,7 +18,9 @@ public static class UIBuild
     public static readonly Color Graphite = new Color32(0x8C, 0x85, 0x7A, 0xFF);   // text on dark only
     public static readonly Color Ink = new Color32(0x1E, 0x1A, 0x16, 0xFF);
     public static readonly Color FadedInk = new Color32(0x5A, 0x52, 0x48, 0xFF);
-    public static readonly Color Oxblood = new Color32(0xA3, 0x20, 0x1B, 0xFF);    // never text on dark
+    public static readonly Color Oxblood = new Color32(0xA3, 0x20, 0x1B, 0xFF);    // stamps only; never text on dark
+    public static readonly Color Brass = new Color32(0xC9, 0xA5, 0x5A, 0xFF);
+    public static readonly Color PenInk = new Color32(0x1F, 0x2A, 0x44, 0xFF);     // handwriting on paper only
     public static readonly Color Felt = new Color32(0x3B, 0x33, 0x2B, 0xFF);
     public static readonly Color Frame = new Color32(0x15, 0x11, 0x0D, 0xFF);
     public static readonly Color Smoke = Color.black;
