@@ -187,6 +187,7 @@ public class Toast : MonoBehaviour
         pin.localScale = Vector3.zero;
         key.localScale = Vector3.one;
 
+        Sfx.Play(Sfx.Cue.Toast);
         yield return UITween.Run(EnterSeconds, UITween.EaseOutBack, k =>
         {
             body.anchoredPosition = new Vector2(0f, EnterRise * (1f - k));

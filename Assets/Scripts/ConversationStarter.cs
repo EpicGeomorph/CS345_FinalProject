@@ -78,6 +78,7 @@ public class ConversationStarter : MonoBehaviour
             return;
         }
         doorwayUntil = Time.unscaledTime + DoorSeconds;
+        Sfx.Play(Sfx.Cue.DoorTag);
         doorway.Event.Invoke();
     }
 

@@ -30,7 +30,6 @@ public class ChoiceRowSkin : MonoBehaviour
     static readonly Vector2 HintKeySize = new Vector2(56, 24);
     const float HintGap = 10f;            // between the SPACE key and its word
 
-    DialogueSkin owner;
     Image background;
     TextMeshProUGUI label;
     RectTransform body;
@@ -61,9 +60,8 @@ public class ChoiceRowSkin : MonoBehaviour
     public float Shown => bodyGroup.alpha;
 
     /// <summary>Restyles the button. index is its place in the list, for its number and its turn to slide in.</summary>
-    public void Init(DialogueSkin skin, int index)
+    public void Init(int index)
     {
-        owner = skin;
         ConversationButton = GetComponent<UIConversationButton>();
         background = GetComponent<Image>();
         label = GetComponentInChildren<TextMeshProUGUI>();
@@ -100,7 +98,7 @@ public class ChoiceRowSkin : MonoBehaviour
     public void Press()
     {
         pressedUntil = Time.unscaledTime + PressSeconds;
-        owner.PlayClick();
+        Sfx.Play(Sfx.Cue.ChoiceSelect);
     }
 
     void StyleOption(int index)
@@ -169,7 +167,7 @@ public class ChoiceRowSkin : MonoBehaviour
         }
 
         bool selected = ConversationButton.IsSelected;
-        if (selected && !wasSelected) owner.PlayHover();
+        if (selected && !wasSelected) Sfx.Play(Sfx.Cue.ChoiceHover);
         wasSelected = selected;
 
         float step = Time.unscaledDeltaTime;

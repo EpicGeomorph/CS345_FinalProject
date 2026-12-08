@@ -67,9 +67,6 @@ public class DialogueSkin : MonoBehaviour
     const float HudInSeconds = 0.3f;
     static readonly string[] HudCanvases = { "QuestCanvas", "InventoryCanvas" };
 
-    const float ClickVolume = 0.6f;
-    const float HoverVolume = 0.25f;
-
     readonly List<ChoiceRowSkin> rows = new List<ChoiceRowSkin>();
     readonly HashSet<string> warnedLines = new HashSet<string>();
 
@@ -85,9 +82,6 @@ public class DialogueSkin : MonoBehaviour
     RectTransform letterbox;
     CanvasGroup accusationGroup;
     CanvasGroup[] hud;
-    AudioSource sfx;
-    AudioClip clickSound;
-    AudioClip hoverSound;
 
     bool talking;
     float letterboxTarget;
@@ -140,11 +134,6 @@ public class DialogueSkin : MonoBehaviour
         BuildLetterbox();
         hud = FindHud();
 
-        sfx = gameObject.AddComponent<AudioSource>();
-        sfx.playOnAwake = false;
-        clickSound = Resources.Load<AudioClip>("Audio/UIClick");
-        hoverSound = Resources.Load<AudioClip>("Audio/UIHover");
-
         ConversationManager.OnConversationStarted += OnConversationStarted;
         ConversationManager.OnConversationEnded += OnConversationEnded;
     }
@@ -154,10 +143,6 @@ public class DialogueSkin : MonoBehaviour
         ConversationManager.OnConversationStarted -= OnConversationStarted;
         ConversationManager.OnConversationEnded -= OnConversationEnded;
     }
-
-    public void PlayClick() => sfx.PlayOneShot(clickSound, ClickVolume);
-
-    public void PlayHover() => sfx.PlayOneShot(hoverSound, HoverVolume);
 
     void BuildPanel()
     {
@@ -411,7 +396,7 @@ public class DialogueSkin : MonoBehaviour
             if (!child.TryGetComponent(out ChoiceRowSkin row))
             {
                 row = child.gameObject.AddComponent<ChoiceRowSkin>();
-                row.Init(this, rows.Count);
+                row.Init(rows.Count);
             }
             rows.Add(row);
         }
