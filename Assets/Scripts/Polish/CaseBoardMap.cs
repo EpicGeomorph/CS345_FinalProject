@@ -26,7 +26,7 @@ public partial class CaseBoard
     const float DashStep = 60f;
     const float PenWidth = 3f;
     const float CrossWidth = 4f;
-    const float CrossOverhang = 10f;      // past each corner of the garage
+    const float CrossOverhang = 10f;      // past each corner of the door
 
     static readonly Vector2 GarageSize = new Vector2(200, 150);
     const float GarageBottom = 40f;
@@ -88,21 +88,24 @@ public partial class CaseBoard
         }
     }
 
-    /// <summary>A garage on the north side of the street, with its door and name; crossed off once its logbook is pinned.</summary>
+    /// <summary>A garage on the north side of the street, with its door and name. Once its logbook is pinned the name is
+    /// struck through and the door crossed, so the name stays readable.</summary>
     void Garage(string name, float sceneX, string logbook)
     {
         var centre = new Vector2(MapX(sceneX), GarageBottom + GarageSize.y / 2f);
         var garage = Outline("Garage", content, centre, GarageSize);
         var door = Outline("Door", garage, Vector2.zero, DoorSize);
         door.anchorMin = door.anchorMax = door.pivot = new Vector2(0.5f, 0f);
-        var label = Handwriting("Name", garage, name, 22f);
+        bool checkedOff = IsPinned(logbook);
+        var label = Handwriting("Name", garage, checkedOff ? "<s>" + name + "</s>" : name, 22f);
         UIBuild.Stretch(label.rectTransform);
         label.rectTransform.offsetMin = new Vector2(0f, DoorSize.y);
 
-        if (!IsPinned(logbook)) return;
-        var corner = GarageSize / 2f + Vector2.one * CrossOverhang;
-        Stroke(content, centre - corner, centre + corner, CrossWidth, UIBuild.PenInk);
-        Stroke(content, centre + new Vector2(-corner.x, corner.y), centre + new Vector2(corner.x, -corner.y), CrossWidth, UIBuild.PenInk);
+        if (!checkedOff) return;
+        var doorCentre = new Vector2(centre.x, GarageBottom + DoorSize.y / 2f);
+        var corner = DoorSize / 2f + Vector2.one * CrossOverhang;
+        Stroke(content, doorCentre - corner, doorCentre + corner, CrossWidth, UIBuild.PenInk);
+        Stroke(content, doorCentre + new Vector2(-corner.x, corner.y), doorCentre + new Vector2(corner.x, -corner.y), CrossWidth, UIBuild.PenInk);
     }
 
     /// <summary>An empty box drawn in pen.</summary>
