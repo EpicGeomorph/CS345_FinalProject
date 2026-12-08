@@ -140,7 +140,7 @@ public class InventoryHud : MonoBehaviour
         foreach (var slot in slots) slot.Resize(size.item, size.labelY);
     }
 
-    void PlayHover() => sfx.PlayOneShot(hoverSound, HoverVolume);
+    void PlayHover() => sfx.PlayOneShot(hoverSound, HoverVolume * GameSettings.EffectsVolume);
 
     // One item in the strip: the paper mount it sits on, its name and the dot that marks it as not yet opened.
     sealed class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler

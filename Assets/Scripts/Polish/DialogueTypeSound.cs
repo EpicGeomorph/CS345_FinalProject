@@ -51,7 +51,6 @@ public class DialogueTypeSound : MonoBehaviour
         source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
         source.spatialBlend = 0f;
-        source.volume = Volume;
     }
 
     void LateUpdate()
@@ -68,7 +67,7 @@ public class DialogueTypeSound : MonoBehaviour
             {
                 lettersSinceTick = 0;
                 source.pitch = Random.Range(0.9f, 1.15f);
-                source.PlayOneShot(Tick);
+                source.PlayOneShot(Tick, Volume * GameSettings.EffectsVolume);
             }
         }
         lastVisible = visible;

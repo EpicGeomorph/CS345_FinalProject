@@ -227,7 +227,7 @@ public class QuestHud : MonoBehaviour
             int visible = Mathf.Min(length, (int)typed);
             if (visible / LettersPerTick > objective.maxVisibleCharacters / LettersPerTick)
             {
-                sfx.PlayOneShot(DialogueTypeSound.Tick, TickVolume);
+                sfx.PlayOneShot(DialogueTypeSound.Tick, TickVolume * GameSettings.EffectsVolume);
             }
             objective.maxVisibleCharacters = visible;
         }

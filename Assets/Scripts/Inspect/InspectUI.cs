@@ -271,7 +271,7 @@ public class InspectUI : MonoBehaviour
         // Click/sparkle sound, only the first time this box is inspected
         if (discoveredHotspots.Add(key) && discoverSound != null)
         {
-            sfxSource.PlayOneShot(discoverSound, discoverVolume);
+            sfxSource.PlayOneShot(discoverSound, discoverVolume * GameSettings.EffectsVolume);
         }
 
         if (!string.IsNullOrEmpty(hotspot.description))
@@ -329,12 +329,12 @@ public class InspectUI : MonoBehaviour
         if (clickSound == null || clickSource == null) return;
         // Clicks have their own AudioSource so changing pitch never affects the sparkle
         clickSource.pitch = pitch;
-        clickSource.PlayOneShot(clickSound, clickVolume);
+        clickSource.PlayOneShot(clickSound, clickVolume * GameSettings.EffectsVolume);
     }
 
     private void PlayHover()
     {
-        if (hoverSound != null) sfxSource.PlayOneShot(hoverSound, HoverVolume);
+        if (hoverSound != null) sfxSource.PlayOneShot(hoverSound, HoverVolume * GameSettings.EffectsVolume);
     }
 
     private void CallOnObject(string objectName, string methodName, string argument)

@@ -8,7 +8,8 @@ using UnityEngine.UI;
 // The rain is two layers of slanted streaks scrolling down the screen (a far, fine layer and a near,
 // faster one) plus a soft rain sound. Both layers share one small texture that just scrolls, so it costs almost nothing.
 // Level3Position calls SetIndoors when the player goes through the factory door; the rain
-// fades out and the sound drops while they are inside.
+// fades out and the sound drops while they are inside. The rain and the thunder are ambience, so they follow
+// GameSettings.MusicVolume.
 public class Rain : MonoBehaviour
 {
     // Scene, how hard it rains (1 = full), and whether there is thunder and lightning.
@@ -124,7 +125,7 @@ public class Rain : MonoBehaviour
         bool closed = CaseClosedScreen.IsShowing;
         cover = Mathf.MoveTowards(cover, indoors || closed ? 1f : 0f, Time.unscaledDeltaTime / CoverFadeSeconds);
         group.alpha = 1f - cover;
-        source.volume = strength * Mathf.Lerp(OutdoorVolume, closed ? 0f : IndoorVolume, cover);
+        source.volume = strength * Mathf.Lerp(OutdoorVolume, closed ? 0f : IndoorVolume, cover) * GameSettings.MusicVolume;
         if (storm && !closed && Time.time >= nextLightning) StartCoroutine(Lightning());
         if (cover >= 1f) return; // nothing to scroll while it's hidden
         Scroll(far, FarSpeed);
@@ -147,7 +148,7 @@ public class Rain : MonoBehaviour
         }
         SetFlash(0f);
         yield return UITween.Wait(Random.Range(0.3f, 1.2f)); // light travels faster than sound
-        thunder.volume = ThunderVolume * (indoors ? IndoorThunderScale : 1f);
+        thunder.volume = ThunderVolume * (indoors ? IndoorThunderScale : 1f) * GameSettings.MusicVolume;
         thunder.Play();
     }
 

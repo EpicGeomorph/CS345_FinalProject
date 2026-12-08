@@ -102,6 +102,7 @@ public class MainMenu : MonoBehaviour
     Image beacon;
     SettingsPanel settings;
     AudioSource music;
+    float musicLevel;                        // the music's level along its fades, before the music volume setting
     Coroutine musicFade;
     AudioSource sfx;
     AudioClip hoverSound;
@@ -311,6 +312,7 @@ public class MainMenu : MonoBehaviour
     {
         cone.localRotation = Quaternion.Euler(0f, 0f, ConeSwayDegrees * Mathf.Sin(2f * Mathf.PI * Time.unscaledTime / ConeSwaySeconds));
         if (beacon != null) beacon.color = UIBuild.WithAlpha(UIBuild.Oxblood, BeaconAlpha(Time.unscaledTime % BeaconCycle));
+        music.volume = musicLevel * GameSettings.MusicVolume;
 
         if (settings.IsOpen) settings.HandleKeys();
         else if (current != null) HandleKeys();
@@ -458,26 +460,26 @@ public class MainMenu : MonoBehaviour
 
     IEnumerator FadeMusic(float target, float seconds)
     {
-        float start = music.volume;
+        float start = musicLevel;
         for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / seconds)
         {
-            music.volume = Mathf.Lerp(start, target, t);
+            musicLevel = Mathf.Lerp(start, target, t);
             yield return null;
         }
-        music.volume = target;
+        musicLevel = target;
     }
 
     void PlayHover()
     {
         if (hoverSound == null) return;
         sfx.pitch = UnityEngine.Random.Range(0.97f, 1.03f); // tiny variation so repeated hovers don't sound robotic
-        sfx.PlayOneShot(hoverSound, HoverVolume);
+        sfx.PlayOneShot(hoverSound, HoverVolume * GameSettings.EffectsVolume);
     }
 
     void PlayClick()
     {
         if (clickSound == null) return;
         sfx.pitch = 1f;
-        sfx.PlayOneShot(clickSound, ClickVolume);
+        sfx.PlayOneShot(clickSound, ClickVolume * GameSettings.EffectsVolume);
     }
 }

@@ -29,7 +29,6 @@ public class PlayerHandler : MonoBehaviour
         footstepSource.loop = true;
         footstepSource.playOnAwake = false;
         footstepSource.spatialBlend = 0f;
-        footstepSource.volume = footstepVolume;
     }
 
     // Stops the walk animation and footsteps when movement is switched off (PlayerControl.Freeze).
@@ -63,6 +62,7 @@ public class PlayerHandler : MonoBehaviour
             if (footstepClip != null && !footstepSource.isPlaying)
             {
                 footstepSource.pitch = Random.Range(0.95f, 1.05f);
+                footstepSource.volume = footstepVolume * GameSettings.EffectsVolume;
                 footstepSource.Play();
             }
         } else

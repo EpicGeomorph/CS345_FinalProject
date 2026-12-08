@@ -173,7 +173,7 @@ public class PauseMenu : MonoBehaviour
         }
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            sfx.PlayOneShot(clickSound, ClickVolume);
+            sfx.PlayOneShot(clickSound, ClickVolume * GameSettings.EffectsVolume);
             Close();
         }
         else if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) Select((selected + rows.Length - 1) % rows.Length);
@@ -196,7 +196,7 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 0f;
         AudioListener.pause = true;
         PlayerControl.Freeze(true);
-        sfx.PlayOneShot(clickSound, ClickVolume);
+        sfx.PlayOneShot(clickSound, ClickVolume * GameSettings.EffectsVolume);
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);   // a gameplay button clicked earlier would also take the menu's Enter and Space
 
         chapterLine.text = ChapterLine();
@@ -259,12 +259,12 @@ public class PauseMenu : MonoBehaviour
         rows[selected].Selected = false;
         selected = index;
         rows[selected].Selected = true;
-        sfx.PlayOneShot(hoverSound, HoverVolume);
+        sfx.PlayOneShot(hoverSound, HoverVolume * GameSettings.EffectsVolume);
     }
 
     void Activate(int index)
     {
-        sfx.PlayOneShot(clickSound, ClickVolume);
+        sfx.PlayOneShot(clickSound, ClickVolume * GameSettings.EffectsVolume);
         if (entries[index].confirm && armed != index)
         {
             Disarm();
