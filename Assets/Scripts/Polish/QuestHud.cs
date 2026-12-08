@@ -217,7 +217,8 @@ public class QuestHud : MonoBehaviour
 
     IEnumerator TypeIn()
     {
-        int length = objective.text.Length;
+        objective.ForceMeshUpdate();
+        int length = objective.textInfo.characterCount;   // the letters shown, not the rich-text tags around them
         float typed = 0f;
         objective.maxVisibleCharacters = 0;
         while (objective.maxVisibleCharacters < length)
