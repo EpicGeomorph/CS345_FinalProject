@@ -9,7 +9,7 @@ using UnityEngine.UI;
 // 4.4). The verb comes from the conversation's opening line: a door asks "Enter ...?" or "Leave ...?", the
 // things in Things are looked at, and everyone else is talked to. It uses the same range as
 // ConversationStarter, so the prompt is visible exactly when E works. It sits just above the top of the
-// thing's sprite, breathes gently while shown, flashes red when E is pressed and is hidden whenever something
+// thing's sprite, breathes gently while shown, flashes brass when E is pressed and is hidden whenever something
 // else is on screen (PlayerControl.Busy).
 public class InteractPrompt : MonoBehaviour
 {
@@ -43,7 +43,6 @@ public class InteractPrompt : MonoBehaviour
     RectTransform chip;
     CanvasGroup chipGroup;
     Image flash;
-    TextMeshProUGUI letter;
     RectTransform pill;
     TextMeshProUGUI verb;
 
@@ -99,14 +98,14 @@ public class InteractPrompt : MonoBehaviour
         cap.sprite = UITextures.KeyCap;
         cap.type = Image.Type.Sliced;
 
-        var face = UIBuild.Panel("Flash", key, UIBuild.Oxblood, raycast: false);
+        var face = UIBuild.Panel("Flash", key, UIBuild.Brass, raycast: false);
         UIBuild.Stretch(face);
         face.offsetMin = new Vector2(KeyOutline, KeyOutline + KeyLip);
         face.offsetMax = -Vector2.one * KeyOutline;
         flash = face.GetComponent<Image>();
         flash.enabled = false;
 
-        letter = UIBuild.Text("E", key, "E", UIBuild.Fonts.Label, 26f, UIBuild.Ink);
+        var letter = UIBuild.Text("E", key, "E", UIBuild.Fonts.Label, 26f, UIBuild.Ink);   // ink reads on the paper face and on the brass flash
         UIBuild.Stretch(letter.rectTransform);
         letter.rectTransform.offsetMin = new Vector2(0f, KeyLip);   // centred on the face, not on the lip
 
@@ -127,7 +126,6 @@ public class InteractPrompt : MonoBehaviour
         if (wanted && Input.GetKeyDown(KeyCode.E)) flashUntil = Time.unscaledTime + FlashSeconds;
         bool flashing = Time.unscaledTime < flashUntil;
         flash.enabled = flashing;
-        letter.color = flashing ? UIBuild.Paper : UIBuild.Ink;   // ink on oxblood would be too dark to read
 
         ConversationStarter target = flashing ? shown : PlayerControl.Busy() ? null : Nearest();
         if (target != null && target != shown) Show(target);

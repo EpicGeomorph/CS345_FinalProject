@@ -108,14 +108,14 @@ public static class UITextures
         return new Color(1f, 1f, 1f, (1f - Smoothstep(0.7f, 1f, across)) * (1f - up));
     }));
 
-    /// <summary>A red map pin seen from above, with a rim, a highlight and a small shadow. Colours baked in.</summary>
+    /// <summary>A brass map pin seen from above, with a rim, a highlight and a small shadow. Colours baked in.</summary>
     public static Sprite Pin => Get(ref pin, () =>
     {
         const float radius = 11f;
         var centre = new Vector2(15f, 17f);
         var shadowCentre = centre + new Vector2(2f, -2f);
         var highlight = centre + new Vector2(-0.3f, 0.3f) * radius;
-        var rim = Color.Lerp(UIBuild.Oxblood, Color.black, 0.55f);
+        var rim = Color.Lerp(UIBuild.Brass, Color.black, 0.55f);
         return Build(32, 32, Vector4.zero, TextureWrapMode.Clamp, (x, y) =>
         {
             var p = new Vector2(x + 0.5f, y + 0.5f);
@@ -126,7 +126,7 @@ public static class UITextures
             if (alpha <= 0f) return Clear;
 
             float shine = 0.4f * (1f - Smoothstep(0f, radius * 0.6f, Vector2.Distance(p, highlight)));
-            var head = Color.Lerp(Color.Lerp(UIBuild.Oxblood, Color.white, shine), rim, Mathf.Clamp01(distance - (radius - 1.5f)));
+            var head = Color.Lerp(Color.Lerp(UIBuild.Brass, Color.white, shine), rim, Mathf.Clamp01(distance - (radius - 1.5f)));
             var color = head * (disc / alpha);   // the shadow is black, so it only adds alpha
             color.a = alpha;
             return color;

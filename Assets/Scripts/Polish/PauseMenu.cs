@@ -124,7 +124,7 @@ public class PauseMenu : MonoBehaviour
         var title = UIBuild.Text("Title", column, "PAUSED", UIBuild.Fonts.Display, 88f, UIBuild.Paper);
         PlaceLeft(title.rectTransform, TitleY, TitleSize);
         title.alignment = TextAlignmentOptions.Left;
-        PlaceLeft(UIBuild.Panel("Rule", column, UIBuild.Oxblood, raycast: false), RuleY, RuleSize);
+        PlaceLeft(UIBuild.Panel("Rule", column, UIBuild.Brass, raycast: false), RuleY, RuleSize);
         chapterLine = UIBuild.Text("Chapter", column, "", UIBuild.Fonts.Label, 20f, UIBuild.Graphite, 12f);
         PlaceLeft(chapterLine.rectTransform, ChapterY, ChapterSize);
         chapterLine.alignment = TextAlignmentOptions.Left;

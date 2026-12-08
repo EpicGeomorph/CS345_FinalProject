@@ -477,7 +477,7 @@ public class InspectUI : MonoBehaviour
         titleText.textWrappingMode = TextWrappingModes.NoWrap;
         titleText.overflowMode = TextOverflowModes.Overflow;   // Oswald's line is taller than the row; Ellipsis would drop the whole title
         UIBuild.Place(titleText.rectTransform, TitlePosition, TitleSize);
-        UIBuild.Place(UIBuild.Panel("Rule", window, UIBuild.Oxblood, raycast: false), RulePosition, RuleSize);
+        UIBuild.Place(UIBuild.Panel("Rule", window, UIBuild.Brass, raycast: false), RulePosition, RuleSize);
 
         // View prefabs are laid out for the view area's size in the prefab, so the area is scaled to fit the well
         // rather than stretched, which keeps every hotspot over its part of the picture.

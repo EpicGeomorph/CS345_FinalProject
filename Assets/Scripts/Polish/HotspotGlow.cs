@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // Marks an inspect hotspot with four corner brackets so players can see what to look at (Design/UI_Spec.md, 4.6).
 // InspectHotspot adds this itself when its view opens. Unfound spots breathe in paper white and step out in
-// oxblood under the pointer; the first click snaps the brackets in, turns them oxblood and pins a FOUND chip on
+// brass under the pointer; the first click snaps the brackets in, turns them brass and pins a FOUND chip on
 // the spot. A spot found on an earlier visit opens already settled, faint, with its chip.
 [RequireComponent(typeof(InspectHotspot))]
 public class HotspotGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
@@ -49,10 +49,10 @@ public class HotspotGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             brackets[i].sprite = UITextures.Bracket;
         }
 
-        var chipRect = UIBuild.Panel("Found", transform, UIBuild.Oxblood, raycast: false);
+        var chipRect = UIBuild.Panel("Found", transform, UIBuild.Brass, raycast: false);
         chipRect.anchorMin = chipRect.anchorMax = new Vector2(0.5f, 1f);   // astride the spot's top edge
         chipRect.sizeDelta = ChipSize;
-        UIBuild.Stretch(UIBuild.Text("Label", chipRect, "FOUND", UIBuild.Fonts.Label, 16f, UIBuild.Paper, 4f).rectTransform);
+        UIBuild.Stretch(UIBuild.Text("Label", chipRect, "FOUND", UIBuild.Fonts.Label, 16f, UIBuild.Ink, 4f).rectTransform);
         chip = chipRect.gameObject;
 
         settled = hotspot.Found;
@@ -84,7 +84,7 @@ public class HotspotGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         float k = UITween.EaseOutCubic(hoverProgress);
         float wave = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2f * Mathf.PI / BreathSeconds);
         float alpha = Mathf.Lerp(Mathf.Lerp(BreathMinAlpha, 1f, wave), 1f, k);   // held bright under the pointer
-        Pose(HoverStep * k, UIBuild.WithAlpha(Color.Lerp(UIBuild.Paper, UIBuild.Oxblood, k), alpha));
+        Pose(HoverStep * k, UIBuild.WithAlpha(Color.Lerp(UIBuild.Paper, UIBuild.Brass, k), alpha));
     }
 
     IEnumerator Find()
@@ -92,7 +92,7 @@ public class HotspotGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         float startStep = step;
         Color startColor = brackets[0].color;
         yield return UITween.Run(FindSeconds, UITween.EaseOutBack, k =>
-            Pose(Mathf.LerpUnclamped(startStep, FoundStep, k), Color.Lerp(startColor, UIBuild.Oxblood, k)));
+            Pose(Mathf.LerpUnclamped(startStep, FoundStep, k), Color.Lerp(startColor, UIBuild.Brass, k)));
         chip.SetActive(true);
     }
 

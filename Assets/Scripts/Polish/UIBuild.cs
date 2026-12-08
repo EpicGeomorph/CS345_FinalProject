@@ -8,8 +8,9 @@ using UnityEngine.UI;
 // fonts every screen draws with (Design/UI_Spec.md, sections 2 and 3).
 public static class UIBuild
 {
-    // Ink panels carry reading text, paper carries objects, and brass is the only accent. Oxblood is kept for
-    // stamps (CONFIRMED, CASE CLOSED), and pen ink for the detective's handwriting on paper.
+    // Ink panels carry reading text, paper carries objects, and brass is the only accent: bars, keys, rules and marks.
+    // On paper, text stays Ink and brass only marks. Oxblood is kept for stamps (CONFIRMED, CASE CLOSED) and red
+    // lights in the world (the CCTV REC dot, the title screen's spire), and pen ink for the detective's handwriting on paper.
     public static readonly Color InkPanel = new Color32(0x12, 0x11, 0x10, 0xFF);
     public static readonly Color Soot = new Color32(0x1C, 0x1A, 0x18, 0xFF);
     public static readonly Color Lift = new Color32(0x2C, 0x29, 0x25, 0xFF);
@@ -18,7 +19,7 @@ public static class UIBuild
     public static readonly Color Graphite = new Color32(0x8C, 0x85, 0x7A, 0xFF);   // text on dark only
     public static readonly Color Ink = new Color32(0x1E, 0x1A, 0x16, 0xFF);
     public static readonly Color FadedInk = new Color32(0x5A, 0x52, 0x48, 0xFF);
-    public static readonly Color Oxblood = new Color32(0xA3, 0x20, 0x1B, 0xFF);    // stamps only; never text on dark
+    public static readonly Color Oxblood = new Color32(0xA3, 0x20, 0x1B, 0xFF);    // stamps and red lights only; never text on dark
     public static readonly Color Brass = new Color32(0xC9, 0xA5, 0x5A, 0xFF);
     public static readonly Color PenInk = new Color32(0x1F, 0x2A, 0x44, 0xFF);     // handwriting on paper only
     public static readonly Color Felt = new Color32(0x3B, 0x33, 0x2B, 0xFF);
@@ -254,7 +255,7 @@ public static class UIBuild
 
     /// <summary>
     /// The look of a Row. At rest it is a label beside a graphite bar; selected, it fills with paper, the label
-    /// turns ink and steps right and the bar turns oxblood, so selection is never shown by colour alone.
+    /// turns ink and steps right and the bar turns brass, so selection is never shown by colour alone.
     /// </summary>
     public sealed class MenuRow : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
     {
@@ -318,7 +319,7 @@ public static class UIBuild
         {
             float k = UITween.EaseOutCubic(progress);
             fill.color = WithAlpha(Paper, k);
-            lead.color = Color.Lerp(Graphite, Oxblood, k);
+            lead.color = Color.Lerp(Graphite, Brass, k);
             text.color = Color.Lerp(restColor, Ink, k);
             float shift = SelectShift * k;
             text.rectTransform.offsetMin = new Vector2(LabelLeft + shift, 0f);

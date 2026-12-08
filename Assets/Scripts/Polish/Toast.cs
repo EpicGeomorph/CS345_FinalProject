@@ -133,7 +133,7 @@ public class Toast : MonoBehaviour
         pin = UIBuild.Panel("Pin", slip, Color.white, raycast: false);
         pin.GetComponent<Image>().sprite = UITextures.Pin;
         PlaceLeft(pin, MarkX - PinSize / 2f, 0f, Vector2.one * PinSize);
-        dot = UIBuild.Panel("Dot", slip, UIBuild.Oxblood, raycast: false);
+        dot = UIBuild.Panel("Dot", slip, UIBuild.Brass, raycast: false);
         dot.GetComponent<Image>().sprite = UITextures.Dot;
         PlaceLeft(dot, MarkX - DotSize / 2f, 0f, Vector2.one * DotSize);
 

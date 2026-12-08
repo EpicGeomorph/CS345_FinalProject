@@ -210,7 +210,7 @@ public class DialogueSkin : MonoBehaviour
         var nameRect = name.rectTransform;
         nameRect.anchorMin = nameRect.anchorMax = nameRect.pivot = new Vector2(0f, 1f);
 
-        var bar = UIBuild.Panel("NameBar", panel, UIBuild.Oxblood, raycast: false);
+        var bar = UIBuild.Panel("NameBar", panel, UIBuild.Brass, raycast: false);
         bar.anchorMin = bar.anchorMax = new Vector2(0f, 1f);
         bar.pivot = new Vector2(1f, 0.5f);
         bar.sizeDelta = NameBarSize;
@@ -279,8 +279,8 @@ public class DialogueSkin : MonoBehaviour
         var label = UIBuild.Text("Label", title, AccusationTitle, UIBuild.Fonts.Label, 22f, UIBuild.Paper, 16f);
         UIBuild.Stretch(label.rectTransform);
         float ruleX = label.preferredWidth / 2f + AccusationRuleGap + AccusationRuleSize.x / 2f;
-        UIBuild.Place(UIBuild.Panel("RuleLeft", title, UIBuild.Oxblood, raycast: false), new Vector2(-ruleX, 0f), AccusationRuleSize);
-        UIBuild.Place(UIBuild.Panel("RuleRight", title, UIBuild.Oxblood, raycast: false), new Vector2(ruleX, 0f), AccusationRuleSize);
+        UIBuild.Place(UIBuild.Panel("RuleLeft", title, UIBuild.Brass, raycast: false), new Vector2(-ruleX, 0f), AccusationRuleSize);
+        UIBuild.Place(UIBuild.Panel("RuleRight", title, UIBuild.Brass, raycast: false), new Vector2(ruleX, 0f), AccusationRuleSize);
     }
 
     static CanvasGroup[] FindHud()
@@ -384,7 +384,7 @@ public class DialogueSkin : MonoBehaviour
         ShowSpeaker(pictured);
 
         mugshotGroup.alpha = alpha * speakerAlpha;
-        nameBar.color = UIBuild.WithAlpha(UIBuild.Oxblood, alpha);
+        nameBar.color = UIBuild.WithAlpha(UIBuild.Brass, alpha);
         nameBar.enabled = manager.NameText.text.Length > 0;
         float accusationShown = (letterbox.sizeDelta.y - LetterboxHeight) / (AccusationHeight - LetterboxHeight);
         accusationGroup.alpha = alpha * Mathf.Clamp01(accusationShown);

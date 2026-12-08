@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 // Restyles the level's inventory (InventoryCanvas) at runtime into the evidence strip of Design/UI_Spec.md (4.3),
 // leaving the prefab and the handlers that drop items into it untouched. Each item is moved onto a tilted paper
-// mount with its name underneath; a new one drops into place and keeps an oxblood dot until it is opened in Inspect.
+// mount with its name underneath; a new one drops into place and keeps a brass dot until it is opened in Inspect.
 // The strip hides under the case board; DialogueSkin fades the whole canvas during conversations.
 public class InventoryHud : MonoBehaviour
 {
@@ -191,7 +191,7 @@ public class InventoryHud : MonoBehaviour
             item.localRotation = Quaternion.identity;
             item.GetComponentInChildren<Button>().navigation = NoNavigation;
 
-            var barRect = UIBuild.Panel("Bar", mount, UIBuild.Oxblood, raycast: false);
+            var barRect = UIBuild.Panel("Bar", mount, UIBuild.Brass, raycast: false);
             barRect.anchorMin = Vector2.zero;
             barRect.anchorMax = new Vector2(0f, 1f);
             barRect.pivot = new Vector2(0f, 0.5f);
@@ -203,7 +203,7 @@ public class InventoryHud : MonoBehaviour
             if (!item.TryGetComponent(out InspectableItem inspectable)) return;
             itemKey = inspectable.ItemKey;
 
-            var dotRect = UIBuild.Panel("Unopened", mount, UIBuild.Oxblood, raycast: false);
+            var dotRect = UIBuild.Panel("Unopened", mount, UIBuild.Brass, raycast: false);
             dotRect.GetComponent<Image>().sprite = UITextures.Dot;
             dotRect.anchorMin = dotRect.anchorMax = Vector2.one;   // centred on the top-right corner
             dotRect.anchoredPosition = Vector2.zero;

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // The look of one button the ConversationManager spawns, added by DialogueSkin (Design/UI_Spec.md, 4.1).
-// An option becomes a quiet numbered row that lifts, shifts right and gains an oxblood lead bar while it is
+// An option becomes a quiet numbered row that lifts, shifts right and gains a brass lead bar while it is
 // selected. Continue and End become a small prompt: the word, a bobbing triangle and a SPACE key.
 // The manager fades each button through its background image, so everything drawn here follows that alpha.
 public class ChoiceRowSkin : MonoBehaviour
@@ -109,7 +109,7 @@ public class ChoiceRowSkin : MonoBehaviour
         label.fontSizeMax = 26f;
         label.alignment = TextAlignmentOptions.MidlineLeft;
 
-        lead = UIBuild.Panel("Lead", body, UIBuild.Oxblood, raycast: false);
+        lead = UIBuild.Panel("Lead", body, UIBuild.Brass, raycast: false);
         lead.anchorMin = Vector2.zero;
         lead.anchorMax = new Vector2(0f, 1f);
         lead.pivot = new Vector2(0f, 0.5f);
@@ -143,7 +143,7 @@ public class ChoiceRowSkin : MonoBehaviour
         key.anchoredPosition = Vector2.zero;
         UIBuild.Border(key, UIBuild.Graphite, 1f);   // Soot alone barely shows on the ink panel
 
-        triangle = UIBuild.Panel("Triangle", body, UIBuild.Oxblood, raycast: false);
+        triangle = UIBuild.Panel("Triangle", body, UIBuild.Brass, raycast: false);
         triangle.GetComponent<Image>().sprite = UITextures.Triangle;
         triangle.anchorMin = triangle.anchorMax = triangle.pivot = new Vector2(1f, 0.5f);
         triangle.sizeDelta = Vector2.one * TriangleSize;
