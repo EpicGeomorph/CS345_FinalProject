@@ -26,6 +26,7 @@ public class Level1_5Handler : MonoBehaviour
     bool joesTaken;
     bool murphysTaken;
     bool salsTaken;
+    bool askedForPlate;   // the objective already says no logbook matches
 
     void Start()
     {
@@ -40,7 +41,9 @@ public class Level1_5Handler : MonoBehaviour
         if (!(joesTaken && murphysTaken && salsTaken) || accuse_chat.enabled) return;
         if (!CaseBoard.IsPinned(CctvTape.PlateStill))
         {
-            quest_text.text = "None of the logs match. Is there another way to see that plate? (TAB)";
+            // Written once: the objective HUD treats every write as a new lead.
+            if (!askedForPlate) quest_text.text = "None of the logs match. Is there another way to see that plate? (TAB)";
+            askedForPlate = true;
             return;
         }
         quest_text.text = "Match the plate to a logbook, then tell the Supervisor";
