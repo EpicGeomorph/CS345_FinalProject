@@ -1,14 +1,17 @@
 using UnityEngine;
 
 // The player's settings, kept in PlayerPrefs under "noir.*" so they last between runs. The settings page
-// (SettingsPanel) changes them. Volume and fullscreen are applied here, as soon as they change and again on every
+// (SettingsPanel) changes them. Master volume and fullscreen are applied here, as soon as they change and again on every
 // boot; film grain is handed to the current scene's NoirLook as it changes, and each new scene's look reads it.
-// Text speed is only stored, for the dialogue to read.
+// The effects and music volumes are read by the players themselves: Sfx as each cue starts, the music and ambience
+// every frame, so a slider is heard as it moves. Text speed is only stored, for the dialogue to read.
 public static class GameSettings
 {
     public enum Speed { Slow, Normal, Fast }
 
     const string VolumeKey = "noir.MasterVolume";
+    const string EffectsVolumeKey = "noir.EffectsVolume";
+    const string MusicVolumeKey = "noir.MusicVolume";
     const string TextSpeedKey = "noir.TextSpeed";
     const string FilmGrainKey = "noir.FilmGrain";
     const string FullscreenKey = "noir.Fullscreen";
@@ -29,6 +32,20 @@ public static class GameSettings
             PlayerPrefs.SetFloat(VolumeKey, Mathf.Clamp01(value));
             AudioListener.volume = MasterVolume;
         }
+    }
+
+    /// <summary>0 to 1: the sound effects (Sfx), under the master volume.</summary>
+    public static float EffectsVolume
+    {
+        get => PlayerPrefs.GetFloat(EffectsVolumeKey, 1f);
+        set => PlayerPrefs.SetFloat(EffectsVolumeKey, Mathf.Clamp01(value));
+    }
+
+    /// <summary>0 to 1: the music and the ambience of each street and room, under the master volume.</summary>
+    public static float MusicVolume
+    {
+        get => PlayerPrefs.GetFloat(MusicVolumeKey, 1f);
+        set => PlayerPrefs.SetFloat(MusicVolumeKey, Mathf.Clamp01(value));
     }
 
     public static Speed TextSpeed
