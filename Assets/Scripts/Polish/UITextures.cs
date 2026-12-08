@@ -16,7 +16,7 @@ public static class UITextures
     static readonly Color Clear = new Color(1f, 1f, 1f, 0f);   // white, so filtering never greys a white edge
 
     static Sprite inkCard, row, shadow, paperGrain, felt, speckle, vignette, verticalFade, horizontalFade;
-    static Sprite irisHole, cone, pin, bracket, keyCap, tick, triangle, dot;
+    static Sprite irisHole, cone, pin, bracket, keyCap, tick, dot;
 
     /// <summary>The ink panel with a 1950s title-card double rule, colours baked in. 9-slice, border 24.</summary>
     public static Sprite InkCard => Get(ref inkCard, () =>
@@ -156,18 +156,6 @@ public static class UITextures
         });
     });
 
-    /// <summary>A triangle pointing down.</summary>
-    public static Sprite Triangle => Get(ref triangle, () =>
-    {
-        Vector2 tip = new Vector2(16f, 7f), right = new Vector2(27f, 25f), left = new Vector2(5f, 25f);   // anticlockwise
-        return Build(32, 32, Vector4.zero, TextureWrapMode.Clamp, (x, y) =>
-        {
-            var p = new Vector2(x + 0.5f, y + 0.5f);
-            float inside = Mathf.Min(InsideDistance(p, tip, right), InsideDistance(p, right, left), InsideDistance(p, left, tip));
-            return new Color(1f, 1f, 1f, Mathf.Clamp01(inside + 0.5f));
-        });
-    });
-
     /// <summary>A round dot, for marking something the player has not looked at yet.</summary>
     public static Sprite Dot => Get(ref dot, () => Build(32, 32, Vector4.zero, TextureWrapMode.Clamp, (x, y) =>
         new Color(1f, 1f, 1f, Mathf.Clamp01(15.5f - Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(16f, 16f))))));
@@ -246,13 +234,5 @@ public static class UITextures
         Vector2 ab = b - a;
         float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
         return Vector2.Distance(p, a + ab * t);
-    }
-
-    /// <summary>Signed distance of p to the left of the edge from a to b (inside, for an anticlockwise shape).</summary>
-    static float InsideDistance(Vector2 p, Vector2 a, Vector2 b)
-    {
-        Vector2 edge = (b - a).normalized;
-        Vector2 offset = p - a;
-        return edge.x * offset.y - edge.y * offset.x;
     }
 }

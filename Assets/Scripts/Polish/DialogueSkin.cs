@@ -8,8 +8,10 @@ using UnityEngine.UI;
 
 // Restyles the Dialogue Editor's conversation box at runtime into the ink panel of Design/UI_Spec.md (4.1),
 // leaving ConversationManager and its prefab stock: a wide panel along the bottom with a mugshot card, the
-// speaker's name and the line, and the buttons beside the text (ChoiceRowSkin). It adds number, arrow and
-// Enter/Space keys, a letterbox bar and a reading shade, fades the HUD and holds the player still while anyone is talking.
+// speaker's name and the line in a fixed-width column, and the options in a column on the right behind a hairline,
+// starting level with the line (ChoiceRowSkin). A lone Continue or End is a small "[SPACE] CONTINUE" hint at the
+// bottom-right of the text column instead. It adds number, arrow and Enter/Space keys, a letterbox bar and a
+// reading shade, fades the HUD and holds the player still while anyone is talking.
 // The manager keeps fading its own graphics, so everything added here copies the panel's alpha every frame.
 public class DialogueSkin : MonoBehaviour
 {
@@ -19,13 +21,13 @@ public class DialogueSkin : MonoBehaviour
     const float MaxPanelWidth = 1680f;
     const float ScreenMargin = 32f;         // each side
     const float PanelBottom = 24f;
-    const float PanelHeight = 248f;
-    const float TallPanelHeight = 300f;     // for six or more options
+    const float PanelHeight = 248f;         // grows only if the options need more room, which none do today
     const float PanelAlpha = 0.94f;
     const float PanelShadow = 24f;
     const float PanelShadowAlpha = 0.6f;
     const float Inset = 40f;                // right padding, and the text's left edge when nobody is pictured
-    const float ColumnGap = 24f;            // between the text and the buttons
+    const float ColumnGap = 56f;            // between the text and the options, with the hairline in its middle
+    const float DividerAlpha = 0.45f;
 
     static readonly Vector2 MugshotPosition = new Vector2(28, 24);
     static readonly Vector2 MugshotSize = new Vector2(196, 252);
@@ -42,12 +44,16 @@ public class DialogueSkin : MonoBehaviour
     const float NameHeight = 32f;
     static readonly Vector2 NameBarSize = new Vector2(4, 22);
     const float NameBarGap = 12f;
-    const float TextTop = 64f;
-    const float TextBottom = 20f;
+    const float TextTop = 64f;              // the line's top, and the first option's
+    const float TextBottom = 56f;           // above the hint, so a long last line never runs under it; the line's box
+                                            // keeps this height whatever the panel does, so its size never changes
 
-    const float RowsBottom = 20f;
-    const float ChoiceWidth = 560f;
-    const int TallRowCount = 6;
+    const float RowsBottom = 20f;           // the lowest an option or the hint reaches
+    const float ChoiceWidth = 528f;
+    const float MaxRowHeight = 48f;
+    const float MinRowHeight = 36f;         // four options squeeze to this to fit beside the line
+    const float RowSpacing = 6f;
+    const float HintHeight = 28f;
     const int NumberKeys = 9;               // keys 1 to 9 pick an option directly
 
     const float LetterboxHeight = 64f;
@@ -74,7 +80,7 @@ public class DialogueSkin : MonoBehaviour
     RectTransform mugshot;
     CanvasGroup mugshotGroup;
     Image nameBar;
-    VerticalLayoutGroup rowLayout;
+    Image divider;
     Image shade;
     RectTransform letterbox;
     CanvasGroup accusationGroup;
@@ -227,27 +233,26 @@ public class DialogueSkin : MonoBehaviour
         line.fontSizeMin = 24f;   // one floor for every line, so a line keeps its size when options appear
         line.overflowMode = TextOverflowModes.Ellipsis;
         var lineRect = line.rectTransform;
-        lineRect.anchorMin = Vector2.zero;
-        lineRect.anchorMax = new Vector2(0f, 1f);
-        lineRect.pivot = new Vector2(0f, 1f);
+        lineRect.anchorMin = lineRect.anchorMax = lineRect.pivot = new Vector2(0f, 1f);
     }
 
     void StyleRows()
     {
         var options = manager.OptionsPanel;
-        options.SetParent(panel, false);
-        // Pinned where the option column starts, so a Continue prompt sits where the first option would.
-        options.anchorMin = options.anchorMax = new Vector2(1f, 0f);
-        options.pivot = Vector2.zero;
-        options.anchoredPosition = new Vector2(-Inset - ChoiceWidth, RowsBottom);
+        options.SetParent(panel, false);   // LayOutRows places it each frame: the option column, or the hint's corner
 
         // The panel is sized to fit its rows exactly (LateUpdate), so expanding gives each row the row height.
-        rowLayout = options.GetComponent<VerticalLayoutGroup>();
-        rowLayout.childAlignment = TextAnchor.LowerLeft;
+        var rowLayout = options.GetComponent<VerticalLayoutGroup>();
+        rowLayout.spacing = RowSpacing;
+        rowLayout.childAlignment = TextAnchor.UpperLeft;
         rowLayout.childControlWidth = true;
         rowLayout.childControlHeight = true;
         rowLayout.childForceExpandWidth = true;
         rowLayout.childForceExpandHeight = true;
+
+        var hairline = UIBuild.Panel("Divider", panel, Color.clear, raycast: false);
+        hairline.anchorMin = hairline.anchorMax = hairline.pivot = new Vector2(0f, 1f);
+        divider = hairline.GetComponent<Image>();
     }
 
     void BuildLetterbox()
@@ -369,18 +374,22 @@ public class DialogueSkin : MonoBehaviour
             rows[i].SetBackOut(accusation && i == rows.Count - 1 && !NamesAGarage(rows[i].Text));
         }
 
+        // The manager gives no notice that options are coming, so every line is laid out beside the full
+        // option column. A finished line then never re-wraps when its buttons appear.
         float width = Mathf.Min(MaxPanelWidth, canvasRect.rect.width - 2f * ScreenMargin);
-        panel.sizeDelta = new Vector2(width, choice && rows.Count >= TallRowCount ? TallPanelHeight : PanelHeight);
+        float textRight = width - Inset - ChoiceWidth - ColumnGap;
+        float height = LayOutRows(choice, textRight);
+        panel.sizeDelta = new Vector2(width, height);
         manager.DialogueBackground.canvasRenderer.SetAlpha(PanelAlpha);   // the manager owns the image's own alpha
         panelShadow.rectTransform.offsetMin = panel.offsetMin - Vector2.one * PanelShadow;
         panelShadow.rectTransform.offsetMax = panel.offsetMax + Vector2.one * PanelShadow;
         panelShadow.color = UIBuild.WithAlpha(UIBuild.Frame, PanelShadowAlpha * alpha);
 
-        LayOutRows(choice);
-        // The manager gives no notice that options are coming, so every line is laid out beside the full
-        // option column. A finished line then never re-wraps when its buttons appear.
         bool pictured = manager.NpcIcon.sprite != null && manager.NpcIcon.sprite != manager.BlankSprite;
-        LayOutText(pictured ? TextLeft : Inset, width - Inset - ChoiceWidth - ColumnGap);
+        LayOutText(pictured ? TextLeft : Inset, textRight);
+        divider.rectTransform.anchoredPosition = new Vector2(textRight + ColumnGap / 2f, -NameTop);
+        divider.rectTransform.sizeDelta = new Vector2(1f, height - NameTop - RowsBottom);
+        divider.color = UIBuild.WithAlpha(UIBuild.Graphite, DividerAlpha * alpha * (choice ? rows[0].Shown : 0f));
         ShowSpeaker(pictured);
 
         mugshotGroup.alpha = alpha * speakerAlpha;
@@ -408,15 +417,31 @@ public class DialogueSkin : MonoBehaviour
         }
     }
 
-    /// <summary>Sizes the button column for this node: options fill it, a Continue or End prompt keeps its own width.</summary>
-    void LayOutRows(bool choice)
+    /// <summary>
+    /// Places the buttons for this node and returns the panel height they need. Options stack down the right-hand
+    /// column from the line's top, squeezing towards MinRowHeight to fit beside the line; only more than four would
+    /// grow the panel. A lone Continue or End is the hint, its right edge on the text column's.
+    /// </summary>
+    float LayOutRows(bool choice, float textRight)
     {
-        bool many = rows.Count > 4;
-        float rowHeight = many ? 40f : 48f;
-        rowLayout.spacing = many ? 4f : 5f;
-        float rowsHeight = rows.Count * rowHeight + Mathf.Max(0, rows.Count - 1) * rowLayout.spacing;
-        float rowsWidth = choice ? ChoiceWidth : rows.Count > 0 ? rows[0].PreferredWidth : 0f;
-        manager.OptionsPanel.sizeDelta = new Vector2(rowsWidth, rowsHeight);
+        var options = manager.OptionsPanel;
+        if (!choice)
+        {
+            options.anchorMin = options.anchorMax = Vector2.zero;
+            options.pivot = new Vector2(1f, 0f);
+            options.anchoredPosition = new Vector2(textRight, RowsBottom);
+            options.sizeDelta = new Vector2(rows.Count > 0 ? rows[0].PreferredWidth : 0f, HintHeight);
+            return PanelHeight;
+        }
+
+        int count = rows.Count;
+        float room = PanelHeight - TextTop - RowsBottom - RowSpacing * (count - 1);
+        float rowHeight = Mathf.Clamp(room / count, MinRowHeight, MaxRowHeight);
+        float rowsHeight = count * rowHeight + (count - 1) * RowSpacing;
+        options.anchorMin = options.anchorMax = options.pivot = new Vector2(0f, 1f);
+        options.anchoredPosition = new Vector2(textRight + ColumnGap, -TextTop);
+        options.sizeDelta = new Vector2(ChoiceWidth, rowsHeight);
+        return Mathf.Max(PanelHeight, TextTop + rowsHeight + RowsBottom);
     }
 
     void LayOutText(float left, float right)
@@ -427,8 +452,8 @@ public class DialogueSkin : MonoBehaviour
         nameBar.rectTransform.anchoredPosition = new Vector2(left - NameBarGap, -NameTop - NameHeight / 2f);
 
         var line = manager.DialogueText;
-        line.rectTransform.offsetMin = new Vector2(left, TextBottom);
-        line.rectTransform.offsetMax = new Vector2(right, -TextTop);
+        line.rectTransform.anchoredPosition = new Vector2(left, -TextTop);
+        line.rectTransform.sizeDelta = new Vector2(right - left, PanelHeight - TextTop - TextBottom);
         if (line.font != UIBuild.Fonts.Reading) line.font = UIBuild.Fonts.Reading;   // the manager resets the font every line
     }
 
@@ -453,9 +478,6 @@ public class DialogueSkin : MonoBehaviour
     void AuditLine()
     {
         var line = manager.DialogueText;
-        // Until the line has typed out, the last node's buttons may still be on screen (Destroy is deferred),
-        // and six or more of them would make the panel, and so the text box, taller than this line's.
-        if (line.maxVisibleCharacters < line.text.Length) return;
         float width = line.rectTransform.rect.width;
         if (line.text == auditedLine && Mathf.Approximately(width, auditedWidth)) return;
         auditedLine = line.text;
