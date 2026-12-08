@@ -4,10 +4,12 @@ using UnityEngine;
 // Chapter 2, The Logbooks. The plate in the police report is fake, so no garage's logbook has it: the
 // detective has to read the real plate off the CCTV tape (CctvTape), match it against the three logbooks,
 // and tell the Supervisor which garage had the car. That accusation decides the rest of the story (Accusation).
+// The objective names the garages west to east and strikes each one out once its logbook is taken.
 // The conversations call the public methods below from their nodes.
 public class Level1_5Handler : MonoBehaviour
 {
-    const int Garages = 3;
+    const string LogbooksObjective = "Check the garage logbooks: ";
+    const string GarageSeparator = " · ";
 
     public GameObject inventory;
     public TextMeshProUGUI quest_text;
@@ -21,7 +23,9 @@ public class Level1_5Handler : MonoBehaviour
     public ConversationStarter murphy_chat;
     public ConversationStarter accuse_chat;   // the Supervisor asks which garage had the car
 
-    int logbooks;
+    bool joesTaken;
+    bool murphysTaken;
+    bool salsTaken;
 
     void Start()
     {
@@ -33,7 +37,7 @@ public class Level1_5Handler : MonoBehaviour
 
     void Update()
     {
-        if (logbooks < Garages || accuse_chat.enabled) return;
+        if (!(joesTaken && murphysTaken && salsTaken) || accuse_chat.enabled) return;
         if (!CaseBoard.IsPinned(CctvTape.PlateStill))
         {
             quest_text.text = "None of the logs match. Is there another way to see that plate? (TAB)";
@@ -47,15 +51,27 @@ public class Level1_5Handler : MonoBehaviour
     {
         Destroy(init_chat);
         Give(police_report);
-        quest_text.text = "Check the garage logbooks";
+        ShowLogbooks();
         foreach (var chat in new[] { joes_door, sal_chat, murphy_chat }) chat.enabled = true;
     }
 
-    public void TakeJoesLogbook() => TakeLogbook(joes_door, joes_logbook);
+    public void TakeJoesLogbook()
+    {
+        joesTaken = true;
+        TakeLogbook(joes_door, joes_logbook);
+    }
 
-    public void TakeSalsLogbook() => TakeLogbook(sal_chat, sals_logbook);
+    public void TakeSalsLogbook()
+    {
+        salsTaken = true;
+        TakeLogbook(sal_chat, sals_logbook);
+    }
 
-    public void TakeMurphysLogbook() => TakeLogbook(murphy_chat, murphys_logbook);
+    public void TakeMurphysLogbook()
+    {
+        murphysTaken = true;
+        TakeLogbook(murphy_chat, murphys_logbook);
+    }
 
     // The Supervisor's question: its answers call one of these, then Levelhandler.NextLevel.
     public void AccuseJoe() => Accusation.AccuseJoe();
@@ -66,8 +82,17 @@ public class Level1_5Handler : MonoBehaviour
     {
         Destroy(chat.gameObject);
         Give(logbook);
-        logbooks++;
+        ShowLogbooks();
     }
+
+    /// <summary>The logbooks objective, west to east, with the garages already checked struck out.</summary>
+    void ShowLogbooks()
+    {
+        quest_text.text = LogbooksObjective + Garage("Joe's", joesTaken) + GarageSeparator
+            + Garage("Murphy's", murphysTaken) + GarageSeparator + Garage("Sal's", salsTaken);
+    }
+
+    static string Garage(string name, bool taken) => taken ? "<s>" + name + "</s>" : name;
 
     void Give(GameObject item)
     {
