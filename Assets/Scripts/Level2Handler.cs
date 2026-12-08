@@ -64,7 +64,14 @@ public class Level2Handler : MonoBehaviour
         joe_chat = joe_return_chat;
     }
 
-    public void GotMechanicConfession() => TookStatement(joe_chat, Testimony.JoeConfession);
+    // The line where Joe breaks, by the photo or by his ma: the camera closes in on him until he has given his statement.
+    public void JoeBreaks() => Cinematic.Focus(joe.transform);
+
+    public void GotMechanicConfession()
+    {
+        Cinematic.Release();
+        TookStatement(joe_chat, Testimony.JoeConfession);
+    }
 
     public void GotSalsStatement() => TookStatement(sal_chat, Testimony.SalStatement);
 
