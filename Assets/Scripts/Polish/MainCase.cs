@@ -2,7 +2,7 @@ using UnityEngine;
 
 // The main case's chapters in story order, each with the evidence a normal playthrough pins in it, in the order
 // it is pinned. Chapter select can start a chapter cold, so the case board first puts up the earlier chapters'
-// evidence (PinEarlierChapters): quietly, each card under its own chapter and working as after a normal run.
+// evidence (PinEarlierChapters): quietly, and working as after a normal run.
 // Keys are the case board's: an item's prefab name (the prefab is in Resources/InvItems), a statement
 // (Testimony), or the CCTV tape and its plate (CctvTape). The Tutorial is a case of its own, so it isn't here.
 public static class MainCase
@@ -32,8 +32,8 @@ public static class MainCase
         return index > 0 ? chapters[index - 1].scene : null;
     }
 
-    /// <summary>Quietly pins the evidence of every main-case chapter before this scene's, each under its own
-    /// chapter. Evidence already on the board is left as it is.</summary>
+    /// <summary>Quietly pins the evidence of every main-case chapter before this scene's. Evidence already on the
+    /// board is left as it is.</summary>
     public static void PinEarlierChapters(string scene)
     {
         var chapters = Chapters;
