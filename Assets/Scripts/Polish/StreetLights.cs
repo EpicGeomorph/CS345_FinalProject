@@ -136,7 +136,6 @@ public class StreetLights : MonoBehaviour
         go.transform.position = position;
         var light = go.AddComponent<Light2D>();   // a point light, on every sorting layer
         light.pointLightOuterRadius = radius;
-        light.pointLightInnerRadius = 0f;
         light.falloffIntensity = LightFalloff;
         light.color = color;
         light.intensity = intensity;
