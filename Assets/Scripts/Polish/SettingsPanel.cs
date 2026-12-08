@@ -6,22 +6,22 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// The settings card (Design/UI_Spec.md, 4.9), built by the pause menu and meant for the title screen too: master
-// volume as a 10-step bar, text speed, film grain and fullscreen as chips, and BACK. Every change goes straight
+// The settings card (Design/UI_Spec.md, 4.9), built by the pause menu and the title screen: master, effects and
+// music volume as 10-step bars, text speed, film grain and fullscreen as chips, and BACK. Every change goes straight
 // to GameSettings, which stores and applies it. The owner calls HandleKeys every frame the card is open, so the
 // keys reach one screen only: up and down pick a row, left and right change it, Esc goes back.
 public class SettingsPanel : MonoBehaviour
 {
-    static readonly Vector2 CardSize = new Vector2(720, 620);
-    const float HeadingY = 238f;
+    static readonly Vector2 CardSize = new Vector2(720, 748);
+    const float HeadingY = 302f;
     static readonly Vector2 HeadingSize = new Vector2(640, 66);   // 1.5x the size: Anton's line is tall
-    const float HeadingRuleY = 196f;
+    const float HeadingRuleY = 260f;
     static readonly Vector2 HeadingRuleSize = new Vector2(120, 2);
-    const float FirstRowY = 120f;
+    const float FirstRowY = 184f;
     const float RowSpacing = 64f;
-    const float DividerY = -176f;
+    const float DividerY = -240f;
     const float DividerAlpha = 0.12f;
-    const float BackY = -236f;
+    const float BackY = -300f;
     static readonly Vector2 RowSize = new Vector2(640, 64);
     static readonly Vector2 LeadSize = new Vector2(6, 30);
     const float LabelLeft = 24f;
@@ -47,7 +47,7 @@ public class SettingsPanel : MonoBehaviour
     const float ClickVolume = 0.6f;
 
     // One row the player can change. Its value is an index read from and written to GameSettings: the chosen chip,
-    // or for the volume bar how many steps are lit.
+    // or for a volume bar how many steps are lit.
     sealed class Setting
     {
         public readonly Func<int> get;
@@ -166,6 +166,10 @@ public class SettingsPanel : MonoBehaviour
 
         AddBar("Master volume",
             () => Mathf.RoundToInt(GameSettings.MasterVolume * VolumeSteps), steps => GameSettings.MasterVolume = (float)steps / VolumeSteps);
+        AddBar("Effects",
+            () => Mathf.RoundToInt(GameSettings.EffectsVolume * VolumeSteps), steps => GameSettings.EffectsVolume = (float)steps / VolumeSteps);
+        AddBar("Music",
+            () => Mathf.RoundToInt(GameSettings.MusicVolume * VolumeSteps), steps => GameSettings.MusicVolume = (float)steps / VolumeSteps);
         AddChips("Text speed", new[] { "SLOW", "NORMAL", "FAST" },
             () => (int)GameSettings.TextSpeed, chip => GameSettings.TextSpeed = (GameSettings.Speed)chip);
         AddChips("Film grain", OnOff, () => GameSettings.FilmGrain ? 0 : 1, chip => GameSettings.FilmGrain = chip == 0);
@@ -285,7 +289,7 @@ public class SettingsPanel : MonoBehaviour
     {
         setting.set(value);
         Paint(setting);
-        sfx.PlayOneShot(clickSound, ClickVolume);   // after the change, so a new volume is heard at its new level
+        sfx.PlayOneShot(clickSound, ClickVolume * GameSettings.EffectsVolume);   // after the change, so a new volume is heard at its new level
     }
 
     void Paint(Setting setting)
@@ -308,12 +312,12 @@ public class SettingsPanel : MonoBehaviour
     {
         if (index == selected) return;
         selected = index;
-        sfx.PlayOneShot(hoverSound, HoverVolume);
+        sfx.PlayOneShot(hoverSound, HoverVolume * GameSettings.EffectsVolume);
     }
 
     void Back()
     {
-        sfx.PlayOneShot(clickSound, ClickVolume);
+        sfx.PlayOneShot(clickSound, ClickVolume * GameSettings.EffectsVolume);
         Hide();
         onBack();
     }
