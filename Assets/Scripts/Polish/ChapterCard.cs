@@ -15,9 +15,9 @@ public class ChapterCard : MonoBehaviour
     {
         ("Tutorial", "PROLOGUE", "The 99th Precinct"),
         ("Level_1", "CHAPTER 1", "The Crash"),
-        ("Level_1_5", "CHAPTER 2", "The Logbooks"),
-        ("Level_2", "CHAPTER 3", Accusation.Garage),   // the garage the player named in Chapter 2
-        ("Level_3", "CHAPTER 4", "The Factory"),
+        ("Level_1_5", "INTERLUDE", "Police Station"),
+        ("Level_2", "CHAPTER 2", "Joe's Mechanic Shop"),
+        ("Level_3", "CHAPTER 3", "The Factory"),
     };
 
     const int SortingOrder = 30;            // under the dialogue (35) and the "E" prompt (40)
