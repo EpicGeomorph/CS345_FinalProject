@@ -247,8 +247,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7a52af3e3614f53aaed54a4679ad849, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InspectableItem
-  title: Picture
-  description: Picture taken of the brake lines of the car
+  title: Brake Line Photo
+  description: My photo of the car's cut brake line.
   inspectView: {fileID: 1546365259465037131, guid: 743fb3ea445542199a3981cc3efb187c, type: 3}
   inspectSprite: {fileID: -1604975367962619762, guid: a6a20846c7dd4064184473e16507afc6, type: 3}
   itemId: 
+  inspectCanvasPrefab: {fileID: 0}

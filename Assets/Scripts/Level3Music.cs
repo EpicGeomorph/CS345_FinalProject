@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 //   Inside  (after EnterFactory):              Italian song on the radio (Resources/Audio/Level3_Radio)
 // The radio song comes from the "Radio_0" object: louder and panned toward it as the player gets close.
 // Level3Position.EnterFactory / LeaveFactory call Level3Music.SetInside(...).
+// Both follow GameSettings.MusicVolume.
 public class Level3Music : MonoBehaviour
 {
     const string SceneName = "Level_3";
@@ -83,12 +84,13 @@ public class Level3Music : MonoBehaviour
         float target = inside ? 1f : 0f;
         insideMix = Mathf.MoveTowards(insideMix, target, Time.unscaledDeltaTime / FadeSeconds);
         float levelFade = Mathf.Clamp01(Time.timeSinceLevelLoad / FadeSeconds);
+        float music = GameSettings.MusicVolume;
 
         if (outside != null)
-            outside.volume = OutsideVolume * (1f - insideMix) * levelFade;
+            outside.volume = OutsideVolume * (1f - insideMix) * levelFade * music;
 
         if (radio != null)
-            radio.volume = RadioVolume() * insideMix * levelFade;
+            radio.volume = RadioVolume() * insideMix * levelFade * music;
     }
 
     float RadioVolume()

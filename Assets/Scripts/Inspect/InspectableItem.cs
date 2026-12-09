@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Put this on an inventory item prefab (e.g. Assets/InvItems/Level1_Wallet.prefab).
+/// Put this on an inventory item prefab (e.g. Assets/Resources/InvItems/Level1_Wallet.prefab).
 /// When the item's Button is clicked, the Inspect popup opens for it.
 /// </summary>
 public class InspectableItem : MonoBehaviour

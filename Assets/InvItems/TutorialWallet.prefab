@@ -234,8 +234,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7a52af3e3614f53aaed54a4679ad849, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InspectableItem
-  title: Victims Wallet
+  title: Victim's Wallet
   description: Wallet found on the victim
   inspectView: {fileID: 3085598630680922490, guid: b152304b96024525af47e3edb8f6da06, type: 3}
   inspectSprite: {fileID: -3311235388509609527, guid: d9186f4eeacb07d4a90a4797186e1551, type: 3}
   itemId: 
+  inspectCanvasPrefab: {fileID: 0}

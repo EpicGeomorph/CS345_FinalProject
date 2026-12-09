@@ -10,14 +10,17 @@ public class Level3_Handler : MonoBehaviour
     public GameObject cabinet_chat;
     public GameObject table_chat;
     public GameObject boss_init_chat;
+    public GameObject boss_return_chat;   // Lombardi once he has turned the detective away: a short line, then the same choices
     public GameObject boss_search_chat;
     public GameObject boss_final_chat;
     public GameObject private_files;
+    public GameObject real_plate;       // the plate Lombardi's men unscrewed from the wreck, hidden on the table
     public GameObject boss_defeat_chat;
     public GameObject finish_level_chat;
 
     public bool went_inside;
     public bool checked_documents;
+    private Level3Position factory;
     private ConversationStarter factory_door;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -26,7 +29,8 @@ public class Level3_Handler : MonoBehaviour
         quest_text.text = "Talk to the Supervisor";
 
         // The factory stays shut until the Supervisor has handed over the search warrant.
-        factory_door = FindFirstObjectByType<Level3Position>().enter.GetComponent<ConversationStarter>();
+        factory = FindFirstObjectByType<Level3Position>();
+        factory_door = factory.enter.GetComponent<ConversationStarter>();
         factory_door.enabled = false;
     }
 
@@ -56,6 +60,22 @@ public class Level3_Handler : MonoBehaviour
         InitLevel();
     }
 
+    // "Then I'll come back." or "I don't need one." at the warrant: the cabinet and table stay shut, and Lombardi
+    // greets the detective's next try with the return chat.
+    public void TurnedAway()
+    {
+        boss_return_chat.transform.position = boss_init_chat.transform.position;
+        Destroy(boss_init_chat);
+        boss_init_chat = boss_return_chat;
+    }
+
+    // "I don't need one.": Lombardi's goons walk the detective out of the factory. Walking back in is another try.
+    public void ThrownOut()
+    {
+        quest_text.text = "Go back in and show Lombardi the warrant";
+        factory.LeaveFactory();
+    }
+
     public void InitSearchChats()
     {
         quest_text.text = "Search around for clues";
@@ -79,6 +99,12 @@ public class Level3_Handler : MonoBehaviour
     {
         Instantiate(private_files, private_files.transform.position, Quaternion.identity, inventory.transform);
         Destroy(cabinet_chat);
+    }
+
+    public void TakePlate()
+    {
+        Instantiate(real_plate, real_plate.transform.position, Quaternion.identity, inventory.transform);
+        Destroy(table_chat);
     }
 
     public void Confrontation()

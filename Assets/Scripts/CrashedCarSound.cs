@@ -70,7 +70,7 @@ public class CrashedCarSound : MonoBehaviour
         Vector2 offset = (Vector2)(transform.position - listener.position);
         float distance = offset.magnitude;
         float t = Mathf.InverseLerp(silentDistance, fullVolumeDistance, distance);
-        source.volume = maxVolume * t * t;                    // smooth falloff
+        source.volume = maxVolume * t * t * GameSettings.EffectsVolume;   // smooth falloff
         source.panStereo = Mathf.Clamp(offset.x / silentDistance, -0.7f, 0.7f);
     }
 }
